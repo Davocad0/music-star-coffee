@@ -5,7 +5,7 @@
   body { margin: 0; width: 1500px; height: 1000px; background: #a9bcc3; display: flex; justify-content: center; align-items: center; gap: 66px; }
   iframe { width: 390px; height: 844px; border: 0; background: #38000c; border-radius: 34px; box-shadow: 0 0 0 9px #14080a, 0 40px 70px -20px rgba(30, 0, 8, .55); }
 </style>
-<iframe src="../index.html"></iframe><iframe src="../index.html?b"></iframe><iframe src="../index.html?c#frappe-de-frutos-rojos"></iframe>
+<iframe src="../index.html"></iframe><iframe src="../index.html?b"></iframe><iframe src="../index.html?c#bossa"></iframe>
 <script>
   addEventListener('load', function () {
     document.querySelectorAll('iframe').forEach(function (f) {
@@ -13,6 +13,6 @@
       e.textContent = '*{animation:none!important;transition:none!important;scroll-behavior:auto!important}::-webkit-scrollbar{display:none}';
       d.head.append(e); d.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; });
     });
-    setTimeout(function () { var w = document.querySelectorAll('iframe')[1].contentWindow; w.scrollTo(0, w.document.querySelector('[data-producto=latte]').getBoundingClientRect().top + w.scrollY - 62); }, 1200);
+    setTimeout(function () { var w = document.querySelectorAll('iframe')[1].contentWindow; w.scrollTo(0, w.document.querySelector('[data-producto=frappe-oreo]').getBoundingClientRect().top + w.scrollY - 62); }, 1200);
   });
 </script>

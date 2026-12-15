@@ -4,7 +4,7 @@ La carta de una cafetería con temática musical en Santa Cruz de la Sierra, Bol
 
 ![Tres pantallas de la carta en el celular](muestra/celular.jpg)
 
-Cada bebida está retratada con un instrumento, y cada ingrediente toca una parte de su canción. El mocaccino posa sobre un chelo: el espresso es el piano, la leche es el chelo y el chocolate es el bombo. Puedes apagar un ingrediente y oír cómo cambia. Todo tu pedido también se puede escuchar como una sola canción.
+Cada foto es una sola idea que une la bebida con un instrumento: la espuma del capuchino es un disco, la trompeta sirve el jugo de naranja, el repulgue de la salteña es la soga del bombo. Y cada ingrediente toca su parte de un mismo blues. Puedes apagar uno y oír cómo cambia, o escuchar tu pedido completo como una banda.
 
 ![Las dos caras de la carta impresa](muestra/papel.jpg)
 
@@ -14,11 +14,24 @@ La carta anterior era larga, oscura y difícil de leer. Las personas la miran de
 
 ## Decisiones de diseño
 
-- **Dos ambientes, no una plantilla.** Borgoña de sala de conciertos para el café y el horno; azul hielo para lo frío. El color dice en qué parte de la carta estás.
+- **La bebida manda.** El instrumento aparece solo si cuenta algo de la bebida, y la ficha lo dice en una frase.
+- **Dos ambientes, no una plantilla.** Borgoña de sala de conciertos para el café, los postres y el horno; azul hielo para lo frío. El color dice en qué parte de la carta estás.
 - **Letra de partitura.** Los títulos van en Bodoni cursiva, como los tempos (*allegro*, *andante*). El resto va en Hanken Grotesk, que se lee bien en chico.
-- **El producto primero.** El precio va al lado del nombre, del mismo tamaño y sin negrita. "Bolivianos" se aclara una sola vez.
+- **El producto antes que el precio.** El precio va al lado del nombre y sin negrita. "Bolivianos" se aclara una sola vez.
 - **Las cuerdas.** Cinco líneas, como un pentagrama, que vibran y suenan al pasar el dedo.
-- **El papel tiene sus propias reglas.** Nombres de 16 puntos o más, descripciones de 12, y una Bodoni con trazos más gruesos para que la tinta no se coma las líneas finas.
+- **El papel es formal.** Solo letra y una tinta. La tapa lleva cuatro compases escritos en pentagrama: son los mismos que toca el saxo en la página.
+
+## La música
+
+- Un blues de 12 compases en fa, a 96 pulsos por minuto: 30 segundos exactos que se repiten.
+- Hay 23 pistas, todas sobre la misma armonía. Por eso cualquier combinación de bebidas suena a una banda.
+- El espresso siempre es el contrabajo. Si un pedido trae varios solistas, se turnan cada cuatro compases, como en una jam.
+- La composición está escrita en `herramientas/banda.py`, que la toca con grabaciones de instrumentos reales: elige la toma más cercana a cada nota, corrige la afinación y agrega swing, ligaduras y vibrato.
+- Los músicos se bajan recién cuando hacen falta: una bebida pesa entre 200 y 900 KB de audio.
+
+## Pedir desde la mesa
+
+Con `index.html?mesa=4`, la página sabe de qué mesa viene el pedido. Con un número de WhatsApp puesto en `js/datos.js`, el botón abre WhatsApp con el pedido ya escrito. No hay servidor ni cuentas de usuario.
 
 ## Cómo está hecho
 
@@ -26,14 +39,15 @@ HTML, CSS y JavaScript, sin framework ni paso de compilación.
 
 | Archivo | Qué hace |
 |---|---|
-| `js/datos.js` | Productos, precios y canciones. Lo leen las dos cartas. |
-| `js/musica.js` | Sintetiza la música con Web Audio. No hay archivos de audio. |
+| `js/datos.js` | Productos, precios y qué instrumento toca cada ingrediente. Lo leen las dos cartas. |
+| `js/musica.js` | Junta las pistas con Web Audio: sincronía, turnos de los solistas y mezcla. |
 | `js/cuerdas.js` | Las cuerdas, en canvas. |
-| `js/app.js` | Secciones, lámina de cada producto y pedido. |
+| `js/app.js` | Secciones, ficha de cada producto y pedido. |
 | `js/papel.js`, `css/papel.css` | La hoja carta, en milímetros, con su QR. |
-| `herramientas/preparar_fotos.py` | Retoca, encuadra e iguala el color de las fotos. |
+| `js/tema.js` | Los cuatro compases de la tapa, hechos con `herramientas/grabar_partitura.cjs`. |
+| `herramientas/banda.py` | La partitura completa y los intérpretes. |
+| `herramientas/preparar_fotos.py` | Encuadra las fotos, iguala su color y recorta la portada. |
 
-- Todas las canciones comparten tempo y acordes. Por eso cualquier combinación de bebidas suena bien junta.
 - Cada producto tiene su propia dirección (por ejemplo `#mocaccino`), y el botón Atrás del celular lo cierra.
 - Funciona con teclado, respeta a quien pidió menos movimiento y se probó desde 320 px de ancho.
 
@@ -55,12 +69,23 @@ node --test pruebas/carta.test.mjs
 
 Edita `precio` en `js/datos.js`. Cambia en el celular y en el papel; los PDF se vuelven a generar al imprimir `imprimir.html`.
 
+## Créditos
+
+Grabaciones de instrumentos, todas libres (CC0 o dominio público):
+
+- [VCSL](https://github.com/sgossner/VCSL) y [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios.
+- [Contrabajo](https://github.com/sfzinstruments/dsmolken.double-bass), de D. Smolken.
+- [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar), [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) y [chelo Bigcat](https://github.com/sfzinstruments/karoryfer-bigcat.cello), de Karoryfer Samples.
+- [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano), de AKAI.
+
+La partitura de la tapa se grabó con [Verovio](https://www.verovio.org) y su letra musical Leland.
+
 ## Uso de inteligencia artificial
 
-Este proyecto se hizo con ayuda de IA. El código y el diseño se trabajaron con Claude Code, a partir de las indicaciones y correcciones de quien lo dirige. Las fotos se generaron con Higgsfield y se retocaron con el script de `herramientas/`. Son referenciales: muestran la idea de cada bebida, no el vaso exacto en que se sirve.
+Este proyecto se hizo con ayuda de IA. El código, el diseño y la composición se trabajaron con Claude Code, a partir de las indicaciones y correcciones de quien lo dirige. Las fotos se generaron con la IA de Figma. Son referenciales: muestran la idea de cada bebida, no el vaso exacto en que se sirve.
 
 ## Pendiente
 
-- Horario, número de WhatsApp y precio de los combos y del almuerzo.
-- Fotos de la salteña, la empanada y el pan de arroz.
+- Horario, número de WhatsApp, cantidad de mesas y precio de los combos y del almuerzo.
+- Confirmar los precios marcados como `provisional` en `js/datos.js`.
 - Cambiar las fotos generadas por fotos reales.

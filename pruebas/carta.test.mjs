@@ -1,40 +1,56 @@
 // Pruebas de la carta, sin dependencias:  node --test pruebas/carta.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import '../js/datos.js';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
-const { MENU } = globalThis;
+globalThis.window = globalThis;
+await import('../js/datos.js');
+await import('../js/musica.js');
+
+const { MENU, Musica } = globalThis;
 const productos = MENU.secciones.flatMap((s) => s.productos);
-const VOCES = {
-  bajo: /^[.0-3]+$/, sub: /^[.0-3]+$/, chelo: /^[.0-3]+$/, silbo: /^[.0-6]+$/, bateria: /^[.bchpstog]+$/,
-  teclas: /^[.x0-7]+$/, colchon: /^[.x0-7]+$/, cuerda: /^[.x0-7]+$/, metal: /^[.x0-7]+$/, marimba: /^[.x0-7]+$/,
-};
+const ruta = (r) => new URL('../' + r, import.meta.url);
 
-test('cada producto tiene nombre, precio entero y un id único', () => {
+test('cada producto tiene nombre, precio entero, la idea de su foto y un id único', () => {
   assert.equal(new Set(productos.map((p) => p.id)).size, productos.length);
   for (const p of productos) {
-    assert.ok(p.nombre, p.id);
+    assert.ok(p.nombre && p.idea, p.id);
     assert.ok(Number.isInteger(p.precio) && p.precio > 0, `${p.id}: ${p.precio}`);
   }
 });
 
-test('cada canción es un compás de 16 pasos que su instrumento sabe tocar', () => {
-  for (const p of productos) for (const x of p.pistas) {
-    assert.equal(x.patron.length, 16, `${p.id}, ${x.de}`);
-    assert.match(x.patron, VOCES[x.voz], `${p.id}, ${x.de}`);
+test('cada ingrediente toca instrumentos que existen y que la banda conoce', () => {
+  for (const x of [...MENU.portada, ...productos.flatMap((p) => p.pistas)]) {
+    assert.ok(x.audio.length, x.de);
+    for (const n of x.audio) {
+      assert.ok(Musica.BANDA[n], n);
+      assert.ok(existsSync(ruta(`audio/${n}.mp3`)), n);
+    }
   }
 });
 
-test('cada producto tiene sus dos fotos, o dice que todavía no tiene', () => {
-  for (const p of productos.filter((p) => !p.sinFoto)) for (const lado of [640, 1280]) {
-    assert.ok(existsSync(new URL(`../fotos/${p.id}-${lado}.webp`, import.meta.url)), `${p.id}-${lado}`);
-  }
+test('las grabaciones duran lo mismo: si no, se desfasan', () => {
+  // La cabecera "Info" de cada MP3 dice cuántos cuadros de sonido trae.
+  const cuadros = readdirSync(ruta('audio')).filter((f) => !f.startsWith('cuerda-')).map((f) => {
+    const b = readFileSync(ruta('audio/' + f)), i = Math.max(b.indexOf('Info'), b.indexOf('Xing'));
+    assert.ok(i > 0 && i < 4096, f);
+    return b.readUInt32BE(i + 8);
+  });
+  assert.equal(new Set(cuadros).size, 1, cuadros.join(' '));
 });
 
-test('los combos apuntan a productos que existen y que tienen foto', () => {
-  for (const c of MENU.combos) for (const id of c.productos) {
-    assert.ok(productos.some((p) => p.id === id), id);
-    assert.ok(existsSync(new URL(`../fotos/${id}-640.webp`, import.meta.url)), id);
-  }
+test('el espresso siempre es el contrabajo', () => {
+  for (const p of productos) for (const x of p.pistas.filter((x) => /espresso/i.test(x.de))) assert.match(x.audio[0], /^contrabajo/, p.id);
+});
+
+test('en un pedido con varios solistas, se cuentan para que se turnen', () => {
+  const pistas = (...ids) => ids.flatMap((id) => productos.find((p) => p.id === id).pistas);
+  assert.equal(Musica.solistas(pistas('americano')), 0);
+  assert.equal(Musica.solistas(pistas('capuchino')), 1);
+  assert.equal(Musica.solistas(pistas('capuchino', 'affogato', 'affogato')), 2);
+});
+
+test('cada producto tiene sus dos fotos, y los combos apuntan a productos que existen', () => {
+  for (const p of productos) for (const lado of [640, 1024]) assert.ok(existsSync(ruta(`fotos/${p.id}-${lado}.webp`)), `${p.id}-${lado}`);
+  for (const c of MENU.combos) for (const id of c.productos) assert.ok(productos.some((p) => p.id === id), id);
 });

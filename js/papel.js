@@ -1,52 +1,41 @@
-/* La carta en papel: dos caras de hoja carta, con los mismos datos y las mismas fotos que el celular. */
+/* La carta en papel: una hoja carta de dos caras, solo letra. La tapa lleva cuatro compases de la música que suena en el celular. */
 (function () {
-  var M = window.MENU, pide = new URLSearchParams(location.search), productos = {};
-  M.secciones.forEach(function (s) { s.productos.forEach(function (p) { productos[p.id] = p; }); });
+  var M = window.MENU, pide = new URLSearchParams(location.search);
   var seccion = function (id) { return M.secciones.find(function (s) { return s.id === id; }); };
-
-  var foto = function (id) { return '<img src="fotos/' + id + '-1280.webp" alt="">'; };
-  var precio = function (n) { return n ? ' <span class="precio">' + n + '</span>' : ''; };
-  var texto = function (p) {
-    return '<p class="nombre">' + p.nombre + precio(p.precio) + '</p>' + (p.detalle ? '<p class="detalle">' + p.detalle + '</p>' : '') + (p.destacado ? '<p class="favorito">' + p.destacado + '</p>' : '');
-  };
-  var pieza = function (p) { return '<li>' + foto(p.id) + '<div class="pie-foto">' + texto(p) + '</div></li>'; };
-  var pentagrama = '<svg class="pentagrama" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true">' +
-    [0, 4, 8, 12, 16].map(function (y) { return '<line x1="0" x2="100" y1="' + y + '" y2="' + y + '" vector-effect="non-scaling-stroke"/>'; }).join('') + '</svg>';
+  var precio = function (n) { return ' <span class="precio">' + n + '</span>'; };
+  var renglon = function (p) { return '<li><p class="nombre">' + p.nombre + precio(p.precio) + '</p>' + (p.detalle ? '<p class="detalle">' + p.detalle + '</p>' : '') + '</li>'; };
+  var bloque = function (titulo, lista, nota) { return '<section><h2>' + titulo + '</h2>' + (nota ? '<p class="nota">' + nota + '</p>' : '') + '<ul>' + lista.map(renglon).join('') + '</ul></section>'; };
+  var parte = function (id) { var s = seccion(id); return bloque(s.titulo, s.productos, s.extra && 'Con ' + s.extra.nombre.toLowerCase() + ', ' + s.extra.precio + ' más.'); };
 
   function qr(direccion) {   // 4 módulos de margen blanco: sin eso, muchos celulares no lo leen
     var q = qrcode(0, 'M'); q.addData(direccion); q.make();
     var n = q.getModuleCount(), d = '';
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
-    return '<svg class="qr" viewBox="-4 -4 ' + (n + 8) + ' ' + (n + 8) + '" role="img" aria-label="Código QR de la carta" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h' + (n + 8) + 'v' + (n + 8) + 'h-' + (n + 8) + 'z"/><path d="' + d + '"/></svg>';
+    return '<svg class="qr" viewBox="-4 -4 ' + (n + 8) + ' ' + (n + 8) + '" role="img" aria-label="Código QR de la carta" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h' + (n + 8) + 'v' + (n + 8) + 'h-' + (n + 8) + 'z"/><path fill="#38000c" d="' + d + '"/></svg>';
   }
-  var direccion = pide.get('url') || M.url;
-
-  var cafe = seccion('cafe'), horno = seccion('horno'), frios = seccion('frios'), jugos = seccion('jugos');
-  var estrella = cafe.productos[0];
-  var sinPrecio = !M.almuerzo.precio || M.combos.some(function (c) { return !c.precio; });
+  var direccion = pide.get('url') || M.url, casa = seccion('casa').productos[0];
+  // Lo que no tiene precio no se imprime: entra solo cuando el precio esté puesto en datos.js.
+  var combos = M.combos.filter(function (c) { return c.precio; }), almuerzo = M.almuerzo.precio ? [M.almuerzo] : [];
 
   document.getElementById('hojas').innerHTML =
-    '<section class="hoja borgona"><div class="lienzo">' +
-      '<header class="portada">' + pentagrama +
-        '<img class="disco" src="fotos/portada-disco.webp" alt=""><img class="taza" src="fotos/portada-taza.webp" alt="">' +
-        '<h1><span>Music Star</span> <span>Coffee</span></h1><div class="estrella">' + texto(estrella) + '</div></header>' +
-      '<ul class="tira tira--cafe">' + cafe.productos.slice(1).map(pieza).join('') + '</ul>' +
-      '<div class="horno">' + foto('croissant') + '<div class="horno-lista"><h2>' + horno.titulo + '</h2><ul>' + horno.productos.map(function (p) {
-        return '<li><span class="nombre">' + p.nombre + '</span><span class="nombre precio">' + p.precio + '</span></li>';
-      }).join('') + '</ul></div></div>' +
+    '<section class="hoja tapa"><div class="lienzo">' +
+      '<h1>Music Star<br>Coffee</h1>' +
+      '<figure class="tema">' + window.TEMA + '</figure>' +
+      '<div class="escanea">' + (direccion && window.qrcode ? qr(direccion) + '<p>Este blues suena en tu celular.<br>Cada bebida toca una parte.</p>' : '<p class="falta">Aquí va el QR cuando la página esté publicada</p>') + '</div>' +
+      '<p class="lugar">' + M.direccion + (M.horario ? '<br>' + M.horario : '') + '</p>' +
     '</div></section>' +
 
-    '<section class="hoja hielo"><div class="lienzo">' +
-      '<header class="cabeza"><h2>' + frios.titulo + '</h2><p>' + frios.nota + ' Con ' + frios.extra.nombre.toLowerCase() + ', ' + frios.extra.precio + ' más.</p></header>' +
-      '<ul class="tira tira--frios">' + frios.productos.map(pieza).join('') + '</ul>' +
-      '<ul class="tira tira--jugos"><li class="rotulo"><h2>' + jugos.titulo + '</h2><p>' + jugos.nota + '</p></li>' + jugos.productos.map(pieza).join('') + '</ul>' +
-      '<footer class="pie"><div><h3>Combos</h3>' + M.combos.map(function (c) {
-          return '<p class="nombre">' + c.nombre + precio(c.precio) + '</p><p class="detalle">' + c.detalle + '</p>';
-        }).join('') + '</div>' +
-        '<div><h3>' + M.almuerzo.nombre + precio(M.almuerzo.precio) + '</h3><p class="detalle">' + M.almuerzo.detalle + '</p>' +
-          '<p class="letra-chica">' + (sinPrecio ? 'Pregunta el precio de los combos y del almuerzo. ' : '') + 'Precios en bolivianos (Bs). Pago en efectivo o con QR. Fotos referenciales.</p></div>' +
-        '<div class="escanea">' + (direccion && window.qrcode ? qr(direccion) + '<p>La carta en tu celular. Cada bebida tiene su canción.</p>' : '<p class="falta">Aquí va el QR cuando la página esté publicada.</p>') + '</div></footer>' +
+    '<section class="hoja carta"><div class="lienzo">' +
+      '<header class="casa"><div><p class="especial">La especialidad de la casa</p><h2>' + casa.nombre + precio(casa.precio) + '</h2></div>' +
+        '<div><p class="lema">' + casa.detalle + '</p><p class="alergia">' + casa.alergia + '</p></div></header>' +
+      '<div class="pentagrama" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+      '<div class="columnas"><div>' + parte('frios') + parte('jugos') + parte('horno') + '</div><div>' + parte('cafe') + parte('postres') +
+        (combos.length || almuerzo.length ? bloque('Combos', combos.concat(almuerzo)) : '') + '</div></div>' +
+      '<footer>Precios en bolivianos (Bs). Pago ' + M.pago + '. Todo el café se puede pedir para llevar.</footer>' +
     '</div></section>';
+
+  var porConfirmar = M.secciones.reduce(function (t, s) { return t.concat(s.productos); }, []).filter(function (p) { return p.provisional; });
+  if (porConfirmar.length) document.querySelector('.aviso-pantalla').insertAdjacentHTML('beforeend', ' <b>Precios por confirmar antes de imprimir: ' + porConfirmar.map(function (p) { return p.nombre + ' ' + p.precio; }).join(', ') + '.</b>');
 
   // ?imprenta: agrega 3 mm de sangrado por lado, para que el corte no deje un filo blanco.
   if (pide.has('imprenta')) document.documentElement.classList.add('imprenta');
