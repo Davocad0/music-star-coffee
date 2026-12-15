@@ -1,0 +1,80 @@
+/*
+  La carta en papel, en milímetros. Nombres de 16 pt o más y descripciones de 12 pt:
+  se lee a la distancia del brazo, también sin anteojos de cerca.
+*/
+:root {
+  --borgona: #38000c; --vino: #6e1026; --hielo: #c9d9df; --porcelana: #f4f2ef; --bronce: #d9a86c;
+  --letra: 'Bodoni Moda', 'Bodoni 72', Didot, serif; --texto: 'Hanken Grotesk', system-ui, sans-serif;
+  --sangrado: 0mm; --margen: 12mm;
+}
+.imprenta { --sangrado: 3mm; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #fff; font: 400 12pt/1.28 var(--texto); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+img, svg { display: block; }
+ul { list-style: none; padding: 0; }
+
+.hoja { width: calc(215.9mm + 2 * var(--sangrado)); height: calc(279.4mm + 2 * var(--sangrado)); overflow: hidden; position: relative; break-after: page; }
+.hoja:last-child { break-after: auto; }
+.lienzo { position: absolute; left: var(--sangrado); top: var(--sangrado); width: 215.9mm; height: 279.4mm; }
+.borgona { background: var(--borgona); color: var(--porcelana); }
+.hielo { background: var(--hielo); color: var(--borgona); }
+
+h1, h2, h3 { font-family: var(--letra); font-style: italic; font-weight: 400; letter-spacing: -.02em; }
+h2 { font-size: 46pt; line-height: .92; }
+/* opsz bajo: en letra chica y clara sobre oscuro, las líneas finas de la Bodoni se llenarían de tinta */
+.nombre { font: 500 16.5pt/1.12 var(--letra); font-variation-settings: 'opsz' 13; text-wrap: balance; }
+.precio { font-weight: 400; white-space: nowrap; margin-left: .22em; font-variant-numeric: lining-nums; }
+.detalle { margin-top: 1.2mm; }
+.favorito { font: italic 400 14pt/1.2 var(--letra); font-variation-settings: 'opsz' 13; color: var(--vino); margin-top: 1mm; }
+.borgona .favorito { color: var(--bronce); }
+
+/* Cara 1: la portada es el capuchino */
+.portada { position: relative; height: 127mm; }
+.pentagrama { position: absolute; left: -3mm; width: 100mm; top: 41mm; height: 19mm; stroke: var(--porcelana); stroke-width: .25mm; opacity: .6; overflow: visible; }
+.disco { position: absolute; width: 158mm; left: 74mm; top: -35mm; }
+.taza { position: absolute; width: 64.75mm; left: 120.55mm; top: 11.1mm; }
+.portada h1 { position: absolute; left: 11mm; top: 68.5mm; font-size: 86pt; line-height: .8; }
+.portada h1 span { display: block; }
+.estrella { position: absolute; left: 142mm; top: 96mm; width: 64mm; }
+.estrella .nombre { font-size: 23pt; }
+
+.tira { display: grid; }
+.tira img { width: 100%; object-fit: cover; }
+.tira .pie-foto { padding: 3mm 2mm 0 3mm; }
+.tira--cafe { grid-template-columns: repeat(5, 1fr); gap: .5mm; margin: 0 -3mm; }
+.tira--cafe img { aspect-ratio: 1; }
+.tira--cafe li:first-child .pie-foto { padding: 3mm 0 0 11mm; }
+.tira--cafe li:last-child .pie-foto { padding-right: 9mm; }
+.tira--cafe .nombre { font-size: 16pt; }
+
+.horno { position: absolute; left: -3mm; right: 0; bottom: -3mm; height: 84mm; display: grid; grid-template-columns: 99mm 1fr; }
+.horno > img { width: 99mm; height: 84mm; object-fit: cover; }
+.horno-lista { padding: 4mm var(--margen) 0 9mm; }
+.horno-lista ul { margin-top: 2.5mm; }
+.horno-lista li { display: flex; justify-content: space-between; align-items: baseline; padding: 1.9mm 0 1.5mm; border-bottom: .2mm solid rgba(244, 242, 239, .32); }
+
+/* Cara 2: lo frío */
+.cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; padding: 9mm var(--margen) 5mm; height: 31mm; }
+.cabeza h2 { white-space: nowrap; }
+.cabeza p { width: 66mm; }
+.tira--frios, .tira--jugos { grid-template-columns: repeat(4, 1fr); gap: .5mm; margin: 0 -3mm; }
+.tira--frios img { height: 70mm; }
+.tira--frios li:first-child .pie-foto { padding-left: 15mm; }
+.tira--frios li:last-child .pie-foto, .tira--jugos li:last-child .pie-foto { padding-right: 11mm; }
+.tira--jugos { position: absolute; left: 0; right: 0; top: 138mm; }
+.tira--jugos img { height: 50mm; }
+.rotulo { padding: 17mm 2mm 0 15mm; }
+.rotulo h2 { font-size: 29pt; }
+.rotulo p { margin-top: 4mm; }
+
+.pie { position: absolute; left: -3mm; right: -3mm; bottom: -3mm; height: 59mm; padding: 7.5mm 13mm 3mm 15mm; background: var(--borgona); color: var(--porcelana); display: grid; grid-template-columns: 62mm 66mm 1fr; gap: 8mm; }
+.pie h3 { font-size: 23pt; line-height: 1; margin-bottom: 2.6mm; white-space: nowrap; }
+.pie .detalle { margin: .3mm 0 2.6mm; }
+.letra-chica { font-size: 10pt; line-height: 1.35; margin-top: 4mm; }
+.escanea { text-align: left; font-size: 10pt; line-height: 1.25; }
+.qr { width: 29mm; height: 29mm; margin-bottom: 1.6mm; }
+.falta { width: 29mm; height: 29mm; display: grid; place-items: center; padding: 2mm; border: .3mm dashed currentColor; text-align: center; }
+
+.aviso-pantalla { max-width: 216mm; margin: 24px auto; padding: 0 16px; }
+@media screen { body { background: #8d8585; } .aviso-pantalla { color: #fff; } .aviso-pantalla a { color: inherit; } .hoja { margin: 0 auto 10mm; } }
+@media print { .aviso-pantalla { display: none; } }
