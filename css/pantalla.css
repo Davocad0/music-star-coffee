@@ -16,7 +16,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 52px; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; overflow-anchor: none; scroll-padding-top: 52px; -webkit-text-size-adjust: 100%; }
 html.con-lamina { overflow: hidden; }
 body { background: var(--borgona); color: var(--porcelana); font: 400 1.0625rem/1.5 var(--texto); -webkit-font-smoothing: antialiased; }
 body.con-barra { padding-bottom: 76px; }
@@ -38,13 +38,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .disco::before { content: ''; position: absolute; inset: 14% 4% 4% 12%; border-radius: 50%; background: #120004; filter: blur(30px); opacity: .8; }
 .disco img { position: absolute; }
 .disco .taza { inset: 0; }
-/* la espuma es el disco: gira dentro de la taza */
-.disco .espuma { left: 18.65%; top: 15.23%; width: 62.11%; animation: girar 11s linear infinite; animation-play-state: paused; }
-.suena .disco .espuma { animation-play-state: running; }
+/* la espuma es el disco: al entrar da una vuelta, como si alguien la empujara, y con la música gira sin parar */
+.disco .espuma { left: 18.65%; top: 15.23%; width: 62.11%; animation: empujar 4.6s cubic-bezier(.1, .55, .2, 1) .4s, girar 11s linear infinite; animation-play-state: running, paused; }
+.suena .disco .espuma { animation-play-state: running, running; }
 /* el brazo descansa al costado y baja a la espuma cuando empieza la música */
 .disco .brazo { left: 79.2%; top: -1.2%; width: 32.15%; transform-origin: 49.2% 19.5%; transform: rotate(-4deg); transition: transform 1.1s cubic-bezier(.5, 0, .2, 1); filter: drop-shadow(-5px 9px 7px rgba(30, 0, 8, .45)); }
 .suena .disco .brazo { transform: rotate(43deg); }
 @keyframes girar { to { transform: rotate(1turn); } }
+@keyframes empujar { to { rotate: 1turn; } }
 .portada .cuerdas { position: absolute; left: 0; right: 0; bottom: 336px; width: 100%; height: 104px; color: rgba(244, 242, 239, .78); }
 .cuerdas { display: block; touch-action: pan-y; cursor: crosshair; }
 .portada h1 { position: relative; pointer-events: none; font: italic 400 clamp(3.2rem, 19.5vw, 6.4rem)/.86 var(--letra); letter-spacing: -.025em; margin-left: -.03em; }
@@ -92,6 +93,21 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
 .sola > .pieza { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
 .sola .pie-foto { padding: 0 var(--margen) 0 12px; }
 
+/* El "+" de cada producto, en la esquina de su foto. El marco copia el tamaño de la foto y deja pasar el dedo. */
+.galeria li, .duo-foto { position: relative; }
+.marco { position: absolute; top: 0; left: 0; right: 0; aspect-ratio: 1; display: flex; align-items: flex-end; justify-content: flex-end; padding: 6px; pointer-events: none; }
+.sola .marco { right: 50%; }
+.duo-foto .marco { aspect-ratio: 4 / 3; }
+.mas { flex: none; display: flex; align-items: center; border-radius: 24px; background: var(--borgona); color: var(--porcelana); pointer-events: auto; }
+.borgona .mas { background: var(--porcelana); color: var(--borgona); }
+.mas button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; -webkit-tap-highlight-color: transparent; transition: transform .2s var(--suave); }
+.mas button:active { transform: scale(.86); }
+.mas svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.mas b { min-width: 1.2em; text-align: center; font: 500 1.375rem/1 var(--letra); font-variant-numeric: lining-nums; }
+.mas:not(.lleva) b, .mas:not(.lleva) [data-d='-1'] { display: none; }
+.lleva [data-d='-1'], .lleva b { animation: abrir .3s var(--suave); }
+@keyframes abrir { from { opacity: 0; transform: translateX(22px); } }
+
 /* La especialidad: una sola foto grande */
 .casa-texto { padding: 26px var(--margen) 64px; }
 .casa h2 .precio { font-style: normal; font-size: .5em; letter-spacing: 0; }
@@ -104,7 +120,6 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
 .lista li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
 .lista a { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 10px 0; }
 .lista .nombre { font-size: 1.5rem; }
-.lista .enlace { flex: none; min-width: 72px; justify-content: flex-end; }
 
 /* Lo de la última vez */
 .repetir { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 24px; padding: 16px var(--margen) 10px; background: var(--vino); color: var(--porcelana); }
@@ -200,12 +215,14 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
   .galeria { grid-template-columns: repeat(4, 1fr); gap: 52px 2px; }
   .galeria--tres { grid-template-columns: repeat(3, 1fr); }
   .galeria--dos { grid-template-columns: repeat(2, 1fr); }
-  .galeria--dos .foto { aspect-ratio: 4 / 3; }
+  .galeria--dos .foto, .galeria--dos .marco { aspect-ratio: 4 / 3; }
   .galeria--dos .foto img { object-position: 50% 40%; }
   .pie-foto, .derecha .pie-foto, .sola .pie-foto, .grande .pie-foto { padding: 18px 20px 0; }
   .galeria > li:first-child .pie-foto { padding-left: var(--margen); }
   .grande, .sola { grid-column: auto; }
   .sola > .pieza { display: block; }
+  .sola .marco { right: 0; }
+  .marco { padding: 14px; }
   .nombre, .grande .nombre { font-size: 1.625rem; }
   .galeria .pie-foto { display: flex; flex-direction: column; min-height: 7.4em; }
   .favorito { order: 3; margin: 8px 0 0; font-size: 1.3125rem; }

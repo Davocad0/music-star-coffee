@@ -96,7 +96,7 @@
             idea: 'La espuma es un disco y la aguja la está tocando.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
-              { de: 'Leche', toca: 'Trompeta con sordina', audio: ['trompeta'] },
+              { de: 'Leche', toca: 'Trompeta', audio: ['trompeta'] },
               { de: 'Espuma', toca: 'Escobillas', audio: ['escobillas'] }
             ]
           },

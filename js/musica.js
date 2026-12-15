@@ -14,7 +14,7 @@
   var BANDA = {
     'contrabajo': { papel: 'bajo' }, 'contrabajo-bossa': { papel: 'bajo' },
     'piano': { lado: -0.3 }, 'piano-solo': { lado: -0.2, turno: 'piano' },
-    'saxo': { lado: 0.15, turno: 'saxo' }, 'trompeta': { lado: 0.2, nivel: 1.65, turno: 'trompeta' }, 'armonica': { nivel: 1.45, turno: 'armonica' },
+    'saxo': { lado: 0.15, turno: 'saxo' }, 'trompeta': { lado: 0.2, nivel: 1.3, turno: 'trompeta' }, 'armonica': { nivel: 1.45, turno: 'armonica' },
     'flauta': { lado: 0.25, turno: 'flauta' }, 'chelo': { lado: 0.15, nivel: 1.2, turno: 'chelo' }, 'vibrafono': { lado: 0.35, turno: 'vibrafono' },
     'guitarra': { lado: 0.3, turno: 'guitarra' }, 'guitarra-electrica': { lado: 0.25, turno: 'electrica' },
     'guitarra-bossa': { lado: -0.25, turno: 'bossa' }, 'flauta-bossa': { lado: 0.25, turno: 'bossa' },

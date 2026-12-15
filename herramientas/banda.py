@@ -392,8 +392,11 @@ def saxo():
 
 
 def trompeta():
-    ins = Instrumento('trompeta', r'sus_([A-G]#?)(\d)', 12, 'v3')
-    return sala(filtrar(melodia(ins, leer(SOLOS['trompeta']), soltar=.1, ligado=True, vibrato=.1, bajada=.3, humano=.014, atras=.03), 'highpass', 160), 1.1, .2)
+    """Trompeta abierta: dos tomas por nota, y en las dos el sonido crece solo, como cuando alguien sopla.
+    Con sordina, una sola toma por nota y ese timbre de lata, sonaba a teclado."""
+    ins = Instrumento('trompeta-abierta', r'_sus(?:vib)?_([A-G]#?)(\d)', 12, '_sus_.*_v3|_susvib_.*_v2')
+    x = melodia(ins, leer(SOLOS['trompeta']), soltar=.09, ligado=True, vibrato=.12, bajada=.4, humano=.014, atras=.03)
+    return sala(filtrar(filtrar(x, 'highpass', 160), 'lowpass', 6000, 1), 1.1, .2)
 
 
 def armonica():
@@ -409,7 +412,7 @@ def flauta():
 
 
 def flauta_bossa():
-    ins = Instrumento('flauta', r'susvib_([A-G]#?)(\d)', 12)
+    ins = Instrumento('flauta', r'sus(?:vib|NV)_([A-G]#?)(\d)', 12, r'susvib|susNV_.*v1')
     return sala(filtrar(melodia(ins, leer(SOLOS['flauta-bossa'], True), soltar=.1, ligado=True, vibrato=.05, humano=.012, atras=.02), 'highpass', 180), 1.2, .2)
 
 

@@ -31,6 +31,8 @@ La carta anterior era larga, oscura y difícil de leer. Las personas la miran de
 
 ## Pedir desde la mesa
 
+Cada producto tiene un "+" a la vista: un toque lo suma, sin abrir nada ni mover la página. Después aparece el "−" para quitar. Tocar la foto es aparte, para oír la bebida y ver qué lleva.
+
 Con `index.html?mesa=4`, la página sabe de qué mesa viene el pedido. Con un número de WhatsApp puesto en `js/datos.js`, el botón abre WhatsApp con el pedido ya escrito. No hay servidor ni cuentas de usuario.
 
 El pedido queda guardado en el celular: si la persona se va sin pedir, al volver sigue ahí. La próxima vez, la página le ofrece pedir lo mismo. Solo se guardan productos y cantidades, y los precios salen siempre de `js/datos.js`.
