@@ -9,14 +9,16 @@ await import('../js/musica.js');
 
 const { MENU, Musica } = globalThis;
 const productos = MENU.secciones.flatMap((s) => s.productos);
+const conFoto = MENU.secciones.filter((s) => !s.sinFotos).flatMap((s) => s.productos);
 const ruta = (r) => new URL('../' + r, import.meta.url);
 
-test('cada producto tiene nombre, precio entero, la idea de su foto y un id único', () => {
+test('cada producto tiene nombre, precio entero y un id único, y cada foto tiene su idea', () => {
   assert.equal(new Set(productos.map((p) => p.id)).size, productos.length);
   for (const p of productos) {
-    assert.ok(p.nombre && p.idea, p.id);
+    assert.ok(p.nombre, p.id);
     assert.ok(Number.isInteger(p.precio) && p.precio > 0, `${p.id}: ${p.precio}`);
   }
+  for (const p of conFoto) assert.ok(p.idea, p.id);
 });
 
 test('cada ingrediente toca instrumentos que existen y que la banda conoce', () => {
@@ -50,7 +52,10 @@ test('en un pedido con varios solistas, se cuentan para que se turnen', () => {
   assert.equal(Musica.solistas(pistas('capuchino', 'affogato', 'affogato')), 2);
 });
 
-test('cada producto tiene sus dos fotos, y los combos apuntan a productos que existen', () => {
-  for (const p of productos) for (const lado of [640, 1024]) assert.ok(existsSync(ruta(`fotos/${p.id}-${lado}.webp`)), `${p.id}-${lado}`);
-  for (const c of MENU.combos) for (const id of c.productos) assert.ok(productos.some((p) => p.id === id), id);
+test('cada producto con foto tiene sus dos tamaños, y los combos apuntan a productos que existen', () => {
+  for (const p of conFoto) for (const lado of [640, 1024]) assert.ok(existsSync(ruta(`fotos/${p.id}-${lado}.webp`)), `${p.id}-${lado}`);
+  for (const c of MENU.combos) {
+    for (const id of c.productos) assert.ok(productos.some((p) => p.id === id), id);
+    assert.ok(conFoto.some((p) => p.id === c.productos[0]), `${c.id}: el primero pone la foto`);
+  }
 });

@@ -327,7 +327,8 @@ def melodia(ins, notas, soltar=.07, ligado=False, vibrato=0, bajada=0, humano=.0
     return pista
 
 
-def golpe(pista, ruta, t, g, largo=None, tono=1.0, normal=True):
+def golpe(pista, ruta, t, g, largo=None, tono=1.0, seco=None):
+    """Pone una grabación en su lugar. seco: en cuántos segundos se apaga después del ataque, para que no quede zumbando."""
     if ruta not in GOLPES:
         x, sr = sf.read(ruta, always_2d=True); x = x.mean(1)
         x = x[max(0, int(np.argmax(np.abs(x) > np.abs(x).max() * .05)) - 40):]
@@ -336,6 +337,8 @@ def golpe(pista, ruta, t, g, largo=None, tono=1.0, normal=True):
     n = int(min(len(x) / sr / tono, largo or 99) * SR)
     y = estirar(x, sr, np.full(n, tono), n)
     cola = min(len(y), int(.03 * SR)); y = y.copy(); y[-cola:] *= np.linspace(1, 0, cola)
+    if seco:
+        y *= np.exp(-np.maximum(0, np.arange(len(y)) / SR - .03) / seco)
     sumar(pista, y * g, t + azar.normal(0, .004))
 
 
@@ -469,26 +472,17 @@ def acordeon_de_boca():
 
 
 def escobillas():
-    """Escobillas sobre la caja: un remolino continuo que respira en el dos y el cuatro, con toques suaves."""
+    """Escobillas sobre la caja, cortas y secas: marcan el dos y el cuatro junto con el pie del hi-hat.
+    No llevan el remolino continuo: entre golpe y golpe tiene que haber silencio, o la caja suena floja."""
     x = np.zeros(LARGO)
-    w = SR // 5; r = np.sqrt(np.linspace(0, 1, w)); cinta = np.zeros(0)
-    for ruta in (tomas('bateria/stir_dl[12]_rr*.wav') * 4)[:24]:      # pega las tomas con fundidos, sin clics
-        y = sf.read(ruta)[0][SR // 10:-SR // 10]; y = y / np.sqrt(np.mean(y ** 2))
-        if len(cinta):
-            y[:w] = y[:w] * r + cinta[-w:] * r[::-1]; cinta = cinta[:-w]
-        cinta = np.concatenate([cinta, y])
-        if len(cinta) > LARGO + w:
-            break
-    cinta[:w] = cinta[:w] * r + cinta[LARGO:LARGO + w] * r[::-1]
-    p = np.arange(LARGO) / SR / PULSO
-    respira = .45 + .55 * np.maximum(0, np.sin(np.pi * (p % 1))) ** 1.3 * np.where((p.astype(int) % 2) == 1, 1.25, .8)
-    x += cinta[:LARGO] * .035 * respira
     for c in range(COMPASES):
-        for q, g, v in ((1, .05, 3), (2, .20, 6), (2.5, .05, 2), (3, .06, 3), (4, .22, 6), (4.5, .08, 3)):
-            golpe(x, elegir(tomas(f'bateria/snare_hit_vl{v}_rr*_top.wav')), seg(c, q), g * azar.uniform(.85, 1.15), .5)
+        for q, g, v in ((1, .16, 5), (2, .62, 7), (2.5, .14, 4), (3, .2, 5), (4, .7, 7), (4.5, .2, 5)):
+            golpe(x, elegir(tomas(f'bateria/snare_hit_vl{v}_rr*_top.wav')), seg(c, q), g * azar.uniform(.88, 1.12), .4, seco=.08)
         if c % 4 == 3:
-            golpe(x, elegir(tomas('bateria/snare_hit_vl5_rr*_top.wav')), seg(c, 3.67), .10, .4)
-    return sala(filtrar(x, 'highpass', 150), .5, .1)
+            golpe(x, elegir(tomas('bateria/snare_hit_vl6_rr*_top.wav')), seg(c, 3.67), .34, .4, seco=.08)
+        for q in (2, 4):
+            golpe(x, elegir(tomas('bateria/hh_foot_vl5_rr*.wav')), seg(c, q), .34, .35, seco=.1)
+    return sala(filtrar(x, 'highpass', 190), .5, .1)
 
 
 def platillo():
@@ -523,7 +517,7 @@ def redoblante():
               [(1, 5), (1.5, 7), (2, 4), (2.5, 8), (3, 4), (3.5, 7), (4, 5), (4.5, 8)], [(1, 9), (2.67, 5), (3, 8), (4.33, 5), (4.67, 6)]]
     for c in range(COMPASES):
         for q, v in frases[c % 6]:
-            golpe(x, elegir(tomas(f'bateria/snare_{"edge" if v > 8 else "hit"}_vl{v}_rr*_top.wav')), seg(c, q), .12 + (v / 9) ** 1.8 * .62, .6)
+            golpe(x, elegir(tomas(f'bateria/snare_hit_vl{v}_rr*_top.wav')), seg(c, q), .12 + (v / 9) ** 1.8 * .62, .4, seco=.07)
         for q in (2, 4):
             golpe(x, elegir(tomas('bateria/hh_foot_vl6_rr*.wav')), seg(c, q), .25, .4)
         golpe(x, elegir(tomas('bateria/marching_kick_vl3_rr*_reso.wav')), seg(c, 1), .4, .5)
@@ -566,7 +560,7 @@ PISTAS = {
     'flauta': (flauta, -22, 64), 'flauta-bossa': (flauta_bossa, -21.5, 64), 'chelo': (chelo, -21, 56),
     'guitarra': (guitarra, -21, 56), 'guitarra-bossa': (guitarra_bossa, -22, 56), 'guitarra-electrica': (guitarra_electrica, -22, 56),
     'vibrafono': (vibrafono, -21.5, 64), 'marimba': (marimba, -24, 56), 'armonica-acordes': (acordeon_de_boca, -25, 56),
-    'escobillas': (escobillas, -29, 64), 'platillo': (platillo, -31, 64), 'hihat': (hihat, -28, 64), 'redoblante': (redoblante, -23, 64),
+    'escobillas': (escobillas, -34, 64), 'platillo': (platillo, -31, 64), 'hihat': (hihat, -28, 64), 'redoblante': (redoblante, -27, 64),
     'bombo': (bombo, -24, 48), 'pandereta': (pandereta, -31, 64), 'semillas': (semillas, -30, 64),
 }
 

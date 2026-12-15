@@ -4,7 +4,7 @@
   - Para cambiar un precio, cambia "precio". Con precio: null sale "Pregunta el precio".
   - provisional: true marca un precio propuesto que falta confirmar. Al confirmarlo, se borra esa palabra.
   - La foto de cada producto está en fotos/<id>-640.webp y fotos/<id>-1024.webp. "idea" dice qué tiene que ver
-    la bebida con el instrumento: cada foto es una sola idea.
+    la bebida con el instrumento: cada foto es una sola idea. Una sección con sinFotos: true sale como lista.
   - "pistas" es la canción: cada ingrediente toca un instrumento de audio/. El espresso siempre es el contrabajo.
 */
 (function (global) {
@@ -18,7 +18,7 @@
     pago: 'en efectivo o con QR',
 
     // Lo que suena en la portada: el cuarteto completo.
-    portada: [{ audio: ['contrabajo', 'piano', 'escobillas', 'saxo'] }],
+    portada: [{ audio: ['contrabajo', 'piano', 'platillo', 'saxo'] }],
 
     secciones: [
       {
@@ -27,15 +27,14 @@
         productos: [
           {
             id: 'bossa', nombre: 'Bossa',
-            detalle: 'Granizado de coco sobre doble espresso, con almendra chiquitana tostada.', precio: 26, destacado: 'La de la casa', provisional: true,
-            historia: 'El coco llega helado y se va derritiendo sobre el café caliente. Encima cruje la almendra chiquitana, de nuestra Chiquitanía. Empieza con la cuchara y después mézclala.',
-            alergia: 'Contiene leche y almendra chiquitana. Si tienes alergia al maní o a los frutos secos, avísanos.',
+            detalle: 'Doble espresso sobre jugo de naranja recién exprimido, con caramelo de la casa y hielo.', precio: 16, destacado: 'La de la casa', provisional: true,
+            historia: 'El café flota sobre la naranja y va bajando solo. Mírala un momento, revuélvela y tómala bien fría.',
             idea: 'El vaso sale de la boca de la guitarra, como el sonido.',
             pistas: [
               { de: 'Doble espresso', toca: 'Contrabajo', audio: ['contrabajo-bossa'] },
-              { de: 'Crema de coco', toca: 'Guitarra', audio: ['guitarra-bossa'] },
-              { de: 'Hielo', toca: 'Flauta', audio: ['flauta-bossa'] },
-              { de: 'Almendra', toca: 'Semillas', audio: ['semillas'] }
+              { de: 'Naranja', toca: 'Guitarra', audio: ['guitarra-bossa'] },
+              { de: 'Caramelo', toca: 'Flauta', audio: ['flauta-bossa'] },
+              { de: 'Hielo', toca: 'Semillas', audio: ['semillas'] }
             ]
           }
         ]
@@ -47,7 +46,7 @@
         productos: [
           {
             id: 'frappe-de-cafe', nombre: 'Frappé de café',
-            detalle: 'Espresso, leche y hielo licuados.', precio: 22, destacado: 'El más pedido',
+            detalle: 'Espresso, leche y hielo licuados.', precio: 18, provisional: true, destacado: 'El más pedido',
             idea: 'La bebida ocupa el lugar del micrófono: la estrella es ella.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -57,7 +56,7 @@
           },
           {
             id: 'frappe-oreo', nombre: 'Frappé Oreo',
-            detalle: 'Galleta Oreo, leche y hielo.', precio: 24,
+            detalle: 'Galleta Oreo, leche y hielo.', precio: 20, provisional: true,
             idea: 'Las dos tapas de la galleta se cierran como un hi-hat.',
             pistas: [
               { de: 'Galleta', toca: 'Hi-hat y bombo', audio: ['hihat'] },
@@ -67,7 +66,7 @@
           },
           {
             id: 'frappe-de-frutos-rojos', nombre: 'Frappé de frutos rojos',
-            detalle: 'Sin café. Con leche y hielo.', precio: 20,
+            detalle: 'Sin café. Con leche y hielo.', precio: 18, provisional: true,
             idea: 'Las frutas son las notas y las cuerdas, el pentagrama.',
             pistas: [
               { de: 'Frutos rojos', toca: 'Guitarra', audio: ['guitarra'] },
@@ -77,7 +76,7 @@
           },
           {
             id: 'latte-frio', nombre: 'Latte frío',
-            detalle: 'Espresso con leche fría y hielo.', precio: 22,
+            detalle: 'Espresso con leche fría y hielo.', precio: 16, provisional: true,
             idea: 'Los hielos son las barras de un vibráfono.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -93,7 +92,7 @@
         productos: [
           {
             id: 'capuchino', nombre: 'Capuchino',
-            detalle: 'Espresso, leche al vapor y espuma.', precio: 15, destacado: 'El más pedido',
+            detalle: 'Espresso, leche al vapor y espuma.', precio: 13, provisional: true, destacado: 'El más pedido',
             idea: 'La espuma es un disco y la aguja la está tocando.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -103,7 +102,7 @@
           },
           {
             id: 'latte', nombre: 'Latte',
-            detalle: 'Más leche y menos espuma.', precio: 19,
+            detalle: 'Más leche y menos espuma.', precio: 15, provisional: true,
             idea: 'Las teclas blancas se vuelven leche.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -113,7 +112,7 @@
           },
           {
             id: 'mocaccino', nombre: 'Mocaccino',
-            detalle: 'Capuchino con chocolate.', precio: 20,
+            detalle: 'Capuchino con chocolate.', precio: 16, provisional: true,
             idea: 'El cacao dibuja un chelo: sus efes y sus cuatro cuerdas.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -123,7 +122,7 @@
           },
           {
             id: 'americano', nombre: 'Americano',
-            detalle: 'Espresso con agua caliente.', precio: 14,
+            detalle: 'Espresso con agua caliente.', precio: 12, provisional: true,
             idea: 'El platito es un platillo.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -132,7 +131,7 @@
           },
           {
             id: 'espresso', nombre: 'Espresso',
-            detalle: 'Corto e intenso, 30 ml.', precio: 11,
+            detalle: 'Corto e intenso, 30 ml.', precio: 9, provisional: true,
             idea: 'Un solo golpe, y tiembla toda la crema.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo', audio: ['contrabajo'] },
@@ -140,11 +139,11 @@
             ]
           },
           {
-            id: 'infusion', nombre: 'Infusión',
-            detalle: 'Té o hierbas, sin café.', precio: 12,
+            id: 'te', nombre: 'Té',
+            detalle: 'Frutos rojos, canela y naranja, o manzanilla con hierbabuena. Caliente o frío.', precio: 8, provisional: true,
             idea: 'El hilo del té se afina como una cuerda.',
             pistas: [
-              { de: 'Té o hierbas', toca: 'Guitarra', audio: ['guitarra-bossa'] },
+              { de: 'Té', toca: 'Guitarra', audio: ['guitarra-bossa'] },
               { de: 'Agua', toca: 'Flauta', audio: ['flauta-bossa'] }
             ]
           }
@@ -156,19 +155,19 @@
         productos: [
           {
             id: 'jugo-de-naranja', nombre: 'Jugo de naranja',
-            detalle: 'Naranja recién exprimida.', precio: 13,
+            detalle: 'Naranja recién exprimida.', precio: 10, provisional: true,
             idea: 'La trompeta no suena: sirve.',
             pistas: [
               { de: 'Naranja', toca: 'Trompeta y platillo', audio: ['trompeta', 'platillo'] }
             ]
           },
           {
-            id: 'limonada-con-menta', nombre: 'Limonada con menta',
-            detalle: 'Limón, menta y hielo.', precio: 15,
+            id: 'limonada', nombre: 'Limonada con hierbabuena',
+            detalle: 'Limón recién exprimido, hierbabuena fresca y mucho hielo.', precio: 8, provisional: true,
             idea: 'La bombilla es una flauta.',
             pistas: [
               { de: 'Limón', toca: 'Flauta', audio: ['flauta'] },
-              { de: 'Menta', toca: 'Marimba', audio: ['marimba'] },
+              { de: 'Hierbabuena', toca: 'Marimba', audio: ['marimba'] },
               { de: 'Hielo', toca: 'Platillo', audio: ['platillo'] }
             ]
           }
@@ -180,7 +179,7 @@
         productos: [
           {
             id: 'affogato', nombre: 'Affogato',
-            detalle: 'Helado de vainilla bañado en espresso.', precio: 18, grande: true, provisional: true,
+            detalle: 'Helado de vainilla bañado en espresso.', precio: 14, grande: true, provisional: true,
             idea: 'El saxo sirve el espresso.',
             pistas: [
               { de: 'Espresso', toca: 'Contrabajo y saxo', audio: ['contrabajo', 'saxo'] },
@@ -189,7 +188,7 @@
           },
           {
             id: 'brownie-con-helado', nombre: 'Brownie con helado',
-            detalle: 'Con una bola de helado de vainilla.', precio: 16, provisional: true,
+            detalle: 'Con una bola de helado de vainilla.', precio: 13, provisional: true,
             idea: 'Los brownies son las teclas negras.',
             pistas: [
               { de: 'Brownie', toca: 'Piano y contrabajo', audio: ['piano-solo', 'contrabajo'] },
@@ -207,13 +206,12 @@
         ]
       },
       {
-        id: 'horno', titulo: 'Del horno', corto: 'Horno', fondo: 'borgona',
+        id: 'horno', titulo: 'Del horno', corto: 'Horno', fondo: 'borgona', sinFotos: true,
         nota: 'Para acompañar lo que pidas.',
         productos: [
           {
             id: 'croissant', nombre: 'Croissant',
             detalle: '', precio: 9,
-            idea: 'Se abre como un acordeón.',
             pistas: [
               { de: 'Croissant', toca: 'Armónica y escobillas', audio: ['armonica-acordes', 'escobillas'] }
             ]
@@ -221,7 +219,6 @@
           {
             id: 'saltena', nombre: 'Salteña',
             detalle: '', precio: 7,
-            idea: 'El repulgue sigue la soga del bombo.',
             pistas: [
               { de: 'Salteña', toca: 'Bombo', audio: ['bombo'] }
             ]
@@ -229,7 +226,6 @@
           {
             id: 'empanada-de-queso', nombre: 'Empanada de queso',
             detalle: '', precio: 5,
-            idea: 'Media luna, como la pandereta.',
             pistas: [
               { de: 'Empanada', toca: 'Pandereta', audio: ['pandereta'] }
             ]
@@ -237,7 +233,6 @@
           {
             id: 'pan-de-arroz', nombre: 'Pan de arroz',
             detalle: '', precio: 5,
-            idea: 'De mayor a menor, como una marimba.',
             pistas: [
               { de: 'Pan de arroz', toca: 'Marimba', audio: ['marimba'] }
             ]

@@ -4,7 +4,7 @@ La carta de una cafetería con temática musical en Santa Cruz de la Sierra, Bol
 
 ![Tres pantallas de la carta en el celular](muestra/celular.jpg)
 
-Cada foto es una sola idea que une la bebida con un instrumento: la espuma del capuchino es un disco, la trompeta sirve el jugo de naranja, el repulgue de la salteña es la soga del bombo. Y cada ingrediente toca su parte de un mismo blues. Puedes apagar uno y oír cómo cambia, o escuchar tu pedido completo como una banda.
+Cada foto es una sola idea que une la bebida con un instrumento: la espuma del capuchino es un disco, la trompeta sirve el jugo de naranja, la Bossa sale de la boca de la guitarra. Y cada ingrediente toca su parte de un mismo blues. Puedes apagar uno y oír cómo cambia, o escuchar tu pedido completo como una banda.
 
 ![Las dos caras de la carta impresa](muestra/papel.jpg)
 
@@ -14,7 +14,7 @@ La carta anterior era larga, oscura y difícil de leer. Las personas la miran de
 
 ## Decisiones de diseño
 
-- **La bebida manda.** El instrumento aparece solo si cuenta algo de la bebida, y la ficha lo dice en una frase.
+- **La bebida manda.** El instrumento aparece solo si cuenta algo de la bebida, y la ficha lo dice en una frase. Los horneados van en una lista, sin foto.
 - **Dos ambientes, no una plantilla.** Borgoña de sala de conciertos para el café, los postres y el horno; azul hielo para lo frío. El color dice en qué parte de la carta estás.
 - **Letra de partitura.** Los títulos van en Bodoni cursiva, como los tempos (*allegro*, *andante*). El resto va en Hanken Grotesk, que se lee bien en chico.
 - **El producto antes que el precio.** El precio va al lado del nombre y sin negrita. "Bolivianos" se aclara una sola vez.
@@ -32,6 +32,8 @@ La carta anterior era larga, oscura y difícil de leer. Las personas la miran de
 ## Pedir desde la mesa
 
 Con `index.html?mesa=4`, la página sabe de qué mesa viene el pedido. Con un número de WhatsApp puesto en `js/datos.js`, el botón abre WhatsApp con el pedido ya escrito. No hay servidor ni cuentas de usuario.
+
+El pedido queda guardado en el celular: si la persona se va sin pedir, al volver sigue ahí. La próxima vez, la página le ofrece pedir lo mismo. Solo se guardan productos y cantidades, y los precios salen siempre de `js/datos.js`.
 
 ## Cómo está hecho
 
@@ -88,4 +90,5 @@ Este proyecto se hizo con ayuda de IA. El código, el diseño y la composición 
 
 - Horario, número de WhatsApp, cantidad de mesas y precio de los combos y del almuerzo.
 - Confirmar los precios marcados como `provisional` en `js/datos.js`.
+- Registro de pedidos y puntos, si se aprueba el diseño.
 - Cambiar las fotos generadas por fotos reales.

@@ -15,9 +15,9 @@ ORIGEN, DESTINO = BASE / "originales" / "v2", BASE / "fotos"
 
 # recorte cuadrado (x, y, lado); sin recorte, la foto va entera
 ENCUADRES = {"espresso": (30, 90, 870), "americano": (130, 50, 790), "frappe-de-cafe": (110, 0, 860),
-             "frappe-de-frutos-rojos": (104, 60, 920), "limonada-con-menta": (110, 130, 880)}
+             "frappe-de-frutos-rojos": (104, 60, 920), "limonada": (110, 130, 880)}
 HIELO = (201, 217, 223)
-FRIAS = ("frappe-de-cafe", "frappe-oreo", "frappe-de-frutos-rojos", "latte-frio", "jugo-de-naranja", "limonada-con-menta")
+FRIAS = ("frappe-de-cafe", "frappe-oreo", "frappe-de-frutos-rojos", "latte-frio", "jugo-de-naranja", "limonada")
 ESPUMA = (508.8, 473.8, 312)      # centro y radio de la espuma en la foto de la portada
 
 

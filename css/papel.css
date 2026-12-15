@@ -21,7 +21,7 @@ h1, h2 { font-family: var(--letra); font-style: italic; font-weight: 400; letter
 /* opsz bajo: en letra chica, las líneas finas de la Bodoni se perderían en la imprenta */
 .nombre { font: 500 16pt/1.12 var(--letra); font-variation-settings: 'opsz' 12; }
 .precio { font-style: normal; font-weight: 400; white-space: nowrap; margin-left: .3em; font-variant-numeric: lining-nums; }
-.detalle { margin-top: .3mm; line-height: 1.25; }
+.detalle { margin-top: .3mm; line-height: 1.25; text-wrap: balance; }
 
 /* ---------- Tapa ---------- */
 .tapa { background: var(--borgona); color: var(--porcelana); text-align: center; }

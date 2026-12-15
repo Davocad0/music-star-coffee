@@ -2,7 +2,7 @@
 (function () {
   var M = window.MENU, $ = function (s, r) { return (r || document).querySelector(s); };
   var productos = {};
-  M.secciones.forEach(function (s) { s.productos.forEach(function (p) { p.seccion = s.id; p.fondo = s.fondo; productos[p.id] = p; }); });
+  M.secciones.forEach(function (s) { s.productos.forEach(function (p) { p.seccion = s.id; p.fondo = s.fondo; p.sinFoto = !!s.sinFotos; productos[p.id] = p; }); });
 
   var TOCAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="ico-tocar" d="M8 3v34l29-17z"/><path class="ico-pausa" d="M7 4h9v32H7zM24 4h9v32h-9z"/></svg>';
   var descripcion = function (p) { return p.nombre + '. ' + p.idea; };
@@ -24,6 +24,10 @@
       (p.destacado ? '<span class="favorito">' + p.destacado + '</span>' : '') +
       '<span class="nombre">' + p.nombre + ' <span class="precio">' + p.precio + '</span></span>' + (p.detalle ? '<span class="detalle">' + p.detalle + '</span>' : '') + '</span></a></li>';
   }
+  function renglon(p) {
+    return '<li><a href="#' + p.id + '" data-producto="' + p.id + '"><span class="nombre">' + p.nombre + ' <span class="precio">' + p.precio + '</span></span>' + (p.detalle ? '<span class="detalle">' + p.detalle + '</span>' : '') + '</a>' +
+      '<button class="enlace" type="button" data-agregar="' + p.id + '" aria-label="Agregar ' + p.nombre + ' a mi pedido">Agregar</button></li>';
+  }
   function cabeza(s) {
     return '<div class="cabeza"><h2>' + s.titulo + '</h2><p>' + s.nota + (s.extra ? ' Con ' + s.extra.nombre.toLowerCase() + ', ' + s.extra.precio + ' más.' : '') + '</p></div>';
   }
@@ -36,10 +40,10 @@
   }
   $('#menu').innerHTML = M.secciones.map(function (s) {
     if (s.id === 'casa') return casa(s);
-    return '<section class="seccion ' + s.fondo + '" id="' + s.id + '">' + cabeza(s) + '<ul class="galeria' + ({ 2: ' galeria--dos', 3: ' galeria--tres', 6: ' galeria--tres' }[s.productos.length] || '') + '">' + s.productos.map(pieza).join('') + '</ul></section>';
+    return '<section class="seccion ' + s.fondo + '" id="' + s.id + '">' + cabeza(s) + (s.sinFotos ? '<ul class="lista">' + s.productos.map(renglon).join('') + '</ul></section>' : '<ul class="galeria' + ({ 2: ' galeria--dos', 3: ' galeria--tres', 6: ' galeria--tres' }[s.productos.length] || '') + '">' + s.productos.map(pieza).join('') + '</ul></section>');
   }).join('') +
     '<section class="seccion hielo" id="combos"><div class="cabeza"><h2>Combos</h2><p>Dos que ya suenan bien juntos.</p></div><div class="duos">' + M.combos.map(function (c) {
-      return '<div class="duo"><div class="duo-fotos">' + c.productos.map(function (id) { return foto(productos[id], '(min-width: 760px) 25vw, 60vw'); }).join('') + '</div><div class="duo-texto"><p><span class="nombre">' + c.nombre + (c.precio ? ' <span class="precio">' + c.precio + '</span>' : '') + '</span><span class="detalle">' + c.detalle + (c.precio ? '' : ' Pregunta el precio.') + '</span></p>' +
+      return '<div class="duo"><div class="duo-foto">' + foto(productos[c.productos[0]], '(min-width: 760px) 50vw, 100vw') + '</div><div class="duo-texto"><p><span class="nombre">' + c.nombre + (c.precio ? ' <span class="precio">' + c.precio + '</span>' : '') + '</span><span class="detalle">' + c.detalle + (c.precio ? '' : ' Pregunta el precio.') + '</span></p>' +
         sonar(c.id, c.productos, 'Escuchar') + '</div></div>';
     }).join('') + '</div></section>' +
     '<section class="almuerzo borgona" id="almuerzo"><h2>' + M.almuerzo.nombre + (M.almuerzo.precio ? ' <span class="precio">' + M.almuerzo.precio + '</span>' : '') + '</h2><p>' + M.almuerzo.detalle + (M.almuerzo.precio ? '' : ' Pregunta el precio.') + '</p></section>';
@@ -66,6 +70,10 @@
   $('#poner').addEventListener('click', function () { alternar('portada', M.portada); });
   $('#menu').addEventListener('click', function (e) {
     var b = e.target.closest('[data-suena]'); if (b) alternar(b.dataset.suena, sumar(b.dataset.ids.split(',')));
+    if ((b = e.target.closest('[data-agregar]'))) {
+      cambiar(b.dataset.agregar, 1); b.textContent = 'Llevas ' + lista[b.dataset.agregar];
+      clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = 'Agregar'; }, 1500);
+    }
   });
   function boton(b, si, texto) { b.classList.toggle('tocando', si); b.lastElementChild.textContent = !si ? texto : Musica.cargando ? 'Llegan los músicos' : 'Pausar'; }
   Musica.alCambiar(function (clave) {
@@ -79,20 +87,37 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && Musica.clave) Musica.parar(); });
 
   // ---------- El pedido ----------
-  var lista = {};
-  try { lista = JSON.parse(sessionStorage.getItem('pedido')) || {}; } catch (e) { /* sin almacenamiento, el pedido vive solo en la página */ }
-  Object.keys(lista).forEach(function (id) { if (!productos[id]) delete lista[id]; });
+  // Queda guardado en este celular, y en ningún otro lado: si la persona se va sin pedir, al volver sigue ahí.
+  // Solo se guardan productos y cantidades. Los precios siempre salen de datos.js.
+  function leer(clave) {
+    var r = {};
+    try { var g = JSON.parse(localStorage.getItem(clave)) || {}; Object.keys(g).forEach(function (id) { if (productos[id] && g[id] > 0 && g[id] < 100) r[id] = Math.floor(g[id]); }); } catch (e) { /* sin almacenamiento, el pedido vive solo en la página */ }
+    return r;
+  }
+  function guardar(clave, valor) { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (e) { /* igual que arriba */ } }
+  var lista = leer('pedido'), ultimo = leer('ultimo-pedido');
+  var enPalabras = function (l) { return Object.keys(l).map(function (id) { return l[id] + ' ' + productos[id].nombre; }).join(', ').replace(/, ([^,]*)$/, ' y $1'); };
   var cuantos = function () { return Object.keys(lista).reduce(function (n, id) { return n + lista[id]; }, 0); };
   var total = function () { return Object.keys(lista).reduce(function (n, id) { return n + lista[id] * productos[id].precio; }, 0); };
   function cambiar(id, d) {
     lista[id] = (lista[id] || 0) + d; if (lista[id] <= 0) delete lista[id];
-    try { sessionStorage.setItem('pedido', JSON.stringify(lista)); } catch (e) { /* igual que arriba */ }
+    guardar('pedido', lista);
     $('#aviso').textContent = productos[id].nombre + ': ' + (lista[id] || 0) + ' en tu pedido. Total, ' + total() + ' bolivianos.';
     pintarBarra();
   }
   function pintarBarra() {
     var n = cuantos(), b = $('#barra'), nueva = b.hidden; document.body.classList.toggle('con-barra', !!n);
     b.innerHTML = '<span>Ver mi pedido (' + n + ')</span><b>Bs ' + total() + '</b>'; if (nueva !== !n) b.hidden = !n;
+    pintarRepetir();
+  }
+  // Al volver otro día: lo mismo de la última vez, con un toque.
+  function pintarRepetir() {
+    var r = $('#repetir'), ver = !cuantos() && Object.keys(ultimo).length > 0; r.hidden = !ver;
+    if (ver) r.innerHTML = '<p>La última vez pediste ' + enPalabras(ultimo) + '.</p><button class="enlace" type="button">Pedir lo mismo</button>';
+  }
+  function empezarOtro() {
+    ultimo = lista; guardar('ultimo-pedido', ultimo); lista = {}; guardar('pedido', lista);
+    $('#aviso').textContent = 'Listo, tu pedido quedó guardado para la próxima.'; pintarBarra(); cerrar();
   }
   function pintarPedido() {
     var ids = Object.keys(lista), texto = (mesa ? 'Hola, somos la mesa ' + mesa + '. Queremos pedir:\n' : 'Hola, quiero pedir:\n') + ids.map(function (id) { return lista[id] + ' × ' + productos[id].nombre; }).join('\n') + '\nTotal: Bs ' + total();
@@ -100,9 +125,10 @@
     pedido.innerHTML = '<button class="cerrar" type="button" data-cerrar>Cerrar</button><div class="info"><h2 id="pedido-titulo">Tu pedido</h2>' + (mesa ? '<p class="favorito">Mesa ' + mesa + '</p>' : '') +
       '<ul class="renglones">' + ids.map(function (id) {
         var p = productos[id], b = function (d, t) { return '<button type="button" data-cambiar="' + d + '" data-id="' + id + '" aria-label="' + t + ' ' + p.nombre + '">' + (d > 0 ? '+' : '−') + '</button>'; };
-        return '<li>' + foto(p, '64px') + '<span class="nombre">' + p.nombre + ' <span class="precio">' + p.precio * lista[id] + '</span></span><span class="pasos">' + b(-1, 'Quitar un') + '<b>' + lista[id] + '</b>' + b(1, 'Agregar otro') + '</span></li>';
+        return (p.sinFoto ? '<li class="sin-foto">' : '<li>' + foto(p, '64px')) + '<span class="nombre">' + p.nombre + ' <span class="precio">' + p.precio * lista[id] + '</span></span><span class="pasos">' + b(-1, 'Quitar un') + '<b>' + lista[id] + '</b>' + b(1, 'Agregar otro') + '</span></li>';
       }).join('') + '</ul><p class="suma"><span>Total</span><span>Bs ' + total() + '</span></p>' +
       (M.whatsapp ? '<a class="boton" target="_blank" rel="noopener" href="https://wa.me/' + M.whatsapp + '?text=' + encodeURIComponent(texto) + '">Enviar el pedido por WhatsApp</a><p class="muestra">Se abre WhatsApp con el pedido ya escrito. Al enviarlo, llega a la barra.</p>' : '<p class="muestra">Muestra esta pantalla en el mostrador para pedir.</p>') +
+      '<button class="enlace" type="button" data-otro>Ya lo pedí, empezar otro</button>' +
       '<button class="enlace" type="button" data-clave="pedido" data-escuchar="Escuchar cómo suena mi pedido">' + TOCAR + '<span>Escuchar cómo suena mi pedido</span></button>' + (Musica.solistas(sumar(ids)) > 1 ? '<p>' + JAM + '</p>' : '') + '<canvas class="cuerdas" aria-hidden="true"></canvas></div>';
     activas = new Cuerdas($('.cuerdas', pedido));
   }
@@ -112,9 +138,9 @@
 
   function pintarProducto(p) {
     var varias = p.pistas.length > 1, jam = Musica.solistas(p.pistas) > 1;
-    disco.className = 'lamina ' + p.fondo;
-    disco.innerHTML = '<button class="cerrar" type="button" data-cerrar>Cerrar</button>' + '<div class="lamina-foto">' + foto(p, '(min-width: 760px) 55vw, 100vw', true) + '</div>' +
-      '<div class="info"><canvas class="cuerdas" aria-hidden="true"></canvas><h2 id="disco-nombre">' + p.nombre + '</h2><p class="idea">' + p.idea + '</p>' +
+    disco.className = 'lamina ' + p.fondo + (p.sinFoto ? ' sin-foto' : '');
+    disco.innerHTML = '<button class="cerrar" type="button" data-cerrar>Cerrar</button>' + (p.sinFoto ? '' : '<div class="lamina-foto">' + foto(p, '(min-width: 760px) 55vw, 100vw', true) + '</div>') +
+      '<div class="info"><canvas class="cuerdas" aria-hidden="true"></canvas><h2 id="disco-nombre">' + p.nombre + '</h2>' + (p.idea ? '<p class="idea">' + p.idea + '</p>' : '') +
       '<p class="resumen"><span>' + (p.detalle || M.secciones.find(function (s) { return s.id === p.seccion; }).nota) + '</span><span class="precio">Bs ' + p.precio + '</span></p>' +
       '<button class="boton" type="button" data-sumar>Agregar a mi pedido</button>' + (p.historia ? '<p class="historia">' + p.historia + '</p>' : '') + (p.alergia ? '<p class="historia">' + p.alergia + '</p>' : '') +
       '<div class="mezcla"><button class="enlace" type="button" data-clave="' + p.id + '" data-escuchar="Escuchar a qué suena">' + TOCAR + '<span>Escuchar a qué suena</span></button>' +
@@ -152,6 +178,10 @@
     if (a && !e.ctrlKey && !e.metaKey) { e.preventDefault(); origen = $('.foto', a); ir('#' + a.dataset.producto); }
   });
   $('#barra').addEventListener('click', function () { ir('#mi-pedido'); });
+  $('#repetir').addEventListener('click', function (e) {
+    if (!e.target.closest('button')) return;
+    lista = Object.assign({}, ultimo); guardar('pedido', lista); pintarBarra(); ir('#mi-pedido');
+  });
   [disco, pedido].forEach(function (d) {
     d.addEventListener('cancel', function (e) { e.preventDefault(); cerrar(); });
     d.addEventListener('click', function (e) { if (e.target === d && d === disco && matchMedia('(min-width: 760px)').matches) { var r = d.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return; cerrar(); } else if (e.target.closest('[data-cerrar]')) cerrar(); });
@@ -172,6 +202,7 @@
   pedido.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cambiar]');
     if (e.target.closest('[data-escuchar]')) alternar('pedido', sumar(Object.keys(lista)));
+    else if (e.target.closest('[data-otro]')) empezarOtro();
     else if (b) {
       var id = b.dataset.id, d = b.dataset.cambiar; if (Musica.clave) Musica.parar(); cambiar(id, +d); pintarPedido();
       var f = $('[data-id="' + id + '"][data-cambiar="' + d + '"]', pedido); if (f) f.focus();

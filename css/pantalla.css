@@ -99,11 +99,20 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
 .casa .detalle + p { margin-top: 12px; max-width: 30em; color: #e6d9d6; }
 .casa-botones .enlace { margin-top: 10px; }
 
-/* Combos: dos fotos que se tocan */
+/* Del horno: solo la lista, como en el papel */
+.lista { margin: 0 var(--margen); border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.lista li { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; border-bottom: 1px solid color-mix(in srgb, currentColor 24%, transparent); }
+.lista a { flex: 1; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 10px 0; }
+.lista .nombre { font-size: 1.5rem; }
+.lista .enlace { flex: none; min-width: 72px; justify-content: flex-end; }
+
+/* Lo de la última vez */
+.repetir { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 24px; padding: 16px var(--margen) 10px; background: var(--vino); color: var(--porcelana); }
+
+/* Combos: la bebida manda */
 .duo { margin-top: 8px; }
 .duo + .duo { margin-top: 44px; }
-.duo-fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
-.duo-fotos img { aspect-ratio: 1; object-fit: cover; }
+.duo-foto img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 45%; }
 .duo-texto { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; padding: 16px var(--margen) 0; }
 .duo .nombre { font-size: 1.625rem; }
 .enlace { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
@@ -130,6 +139,7 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
 .lamina-foto { aspect-ratio: 1; max-height: 58dvh; width: 100%; overflow: hidden; }
 .lamina-foto img { height: 100%; object-fit: cover; object-position: 50% 55%; }
 .info { padding: 0 var(--margen) 40px; }
+.sin-foto .info { padding-top: 104px; }
 .info .cuerdas { width: calc(100% + 2 * var(--margen)); margin: -34px calc(-1 * var(--margen)) 0; height: 68px; position: relative; }
 .info h2 { font-size: clamp(2.9rem, 13.2vw, 4.6rem); margin-top: 16px; }
 .idea { margin-top: 12px; font: italic 400 1.25rem/1.3 var(--letra); color: var(--vino); text-wrap: balance; }
@@ -159,12 +169,19 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
 .lamina--pedido .favorito { margin-top: 12px; }
 .renglones { margin-top: 22px; }
 .renglones li { display: grid; grid-template-columns: 64px 1fr auto; gap: 4px 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(59, 0, 16, .18); }
+.renglones .sin-foto { grid-template-columns: 1fr auto; }
 .renglones img { width: 64px; height: 64px; object-fit: cover; }
 .pasos { display: flex; align-items: center; }
 .pasos button { width: 44px; height: 44px; font-size: 1.375rem; line-height: 1; }
 .pasos b { min-width: 1.3em; text-align: center; font-weight: 500; }
 .suma { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; font: 400 2rem/1 var(--letra); }
 .muestra { margin-top: 20px; }
+
+/* En un celular angosto, los botones de cantidad bajan: el nombre largo no los empuja afuera */
+@media (max-width: 379px) {
+  .renglones li { grid-template-columns: 64px minmax(0, 1fr); }
+  .renglones .pasos { grid-column: 2; margin-left: -14px; }
+}
 
 /* ---------- Pantallas anchas ---------- */
 @media (min-width: 760px) {
@@ -209,6 +226,8 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
   #disco[open] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
   #disco .lamina-foto { aspect-ratio: auto; height: 92dvh; max-height: none; position: sticky; top: 0; }
   #disco .info { padding: 84px 54px 40px; align-self: center; }
+  #disco.sin-foto { max-width: 640px; } #disco.sin-foto[open] { grid-template-columns: 1fr; }
+  .lista { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; } .lista .nombre { font-size: 1.75rem; }
   #disco .info .cuerdas { margin: 0 -54px; width: calc(100% + 108px); }
   #disco .cerrar { position: absolute; }
 }

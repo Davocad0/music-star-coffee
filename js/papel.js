@@ -27,7 +27,7 @@
 
     '<section class="hoja carta"><div class="lienzo">' +
       '<header class="casa"><div><p class="especial">La especialidad de la casa</p><h2>' + casa.nombre + precio(casa.precio) + '</h2></div>' +
-        '<div><p class="lema">' + casa.detalle + '</p><p class="alergia">' + casa.alergia + '</p></div></header>' +
+        '<div><p class="lema">' + casa.detalle + '</p>' + (casa.alergia ? '<p class="alergia">' + casa.alergia + '</p>' : '') + '</div></header>' +
       '<div class="pentagrama" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="columnas"><div>' + parte('frios') + parte('jugos') + parte('horno') + '</div><div>' + parte('cafe') + parte('postres') +
         (combos.length || almuerzo.length ? bloque('Combos', combos.concat(almuerzo)) : '') + '</div></div>' +
