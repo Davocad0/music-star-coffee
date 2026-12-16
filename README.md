@@ -2,6 +2,8 @@
 
 La carta de una cafetería con temática musical en Santa Cruz de la Sierra, Bolivia. Son dos piezas con los mismos datos: una página para el celular, que se abre con un QR, y una hoja carta de dos caras para la mesa.
 
+**[Ver la carta publicada](https://music-star-coffee.pages.dev)**
+
 ![Tres pantallas de la carta en el celular](muestra/celular.jpg)
 
 Cada foto es una sola idea que une la bebida con un instrumento: la espuma del capuchino es un disco, la trompeta sirve el jugo de naranja, la Bossa sale de la boca de la guitarra. En los combos las dos cosas tocan juntas: el frappé es el micrófono y el brownie, su amplificador.
@@ -73,6 +75,7 @@ HTML, CSS y JavaScript, sin framework ni paso de compilación.
 | `js/app.js` | Secciones, ficha de cada producto y pedido. |
 | `js/papel.js`, `css/papel.css` | La hoja carta, en milímetros, con su QR. |
 | `js/tema.js` | Los cuatro compases de la tapa, hechos con `herramientas/grabar_partitura.cjs`. |
+| `herramientas/publicar.mjs` | Corre las pruebas y sube la página. |
 | `herramientas/banda.py` | La partitura y los cuatro músicos. |
 | `herramientas/compartir.html` | La imagen que sale al compartir el enlace (`fotos/compartir.jpg`). |
 | `herramientas/preparar_fotos.py` | Encuadra las fotos, iguala su color y recorta la portada. |
