@@ -191,6 +191,16 @@ h2 { font: italic 400 clamp(2.9rem, 15vw, 5.6rem)/.92 var(--letra); letter-spaci
 .pasos b { min-width: 1.3em; text-align: center; font-weight: 500; }
 .suma { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; font: 400 2rem/1 var(--letra); }
 .muestra { margin-top: 20px; }
+.donde { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: 24px; font-weight: 500; }
+.donde small { display: block; margin-top: 2px; font-size: 1rem; font-weight: 400; }
+.donde input { flex: none; width: 76px; height: 56px; border: 1px solid var(--borgona); border-radius: 2px; background: transparent; color: inherit; font: 400 1.75rem/1 var(--letra); font-variant-numeric: lining-nums; text-align: center; }
+.pagar { margin-top: 20px; border-top: 1px solid rgba(59, 0, 16, .18); border-bottom: 1px solid rgba(59, 0, 16, .18); }
+.pagar summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; font-weight: 500; cursor: pointer; list-style: none; }
+.pagar summary::-webkit-details-marker { display: none; }
+.pagar summary::after { content: '+'; font-size: 1.5rem; font-weight: 400; }
+.pagar[open] summary::after { content: '−'; }
+.pagar img { display: block; width: min(100%, 320px); height: auto; margin: 4px auto 18px; }
+.pagar p + p { margin-top: 10px; }
 
 /* En un celular angosto, los botones de cantidad bajan: el nombre largo no los empuja afuera */
 @media (max-width: 379px) {

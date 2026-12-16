@@ -14,6 +14,22 @@
     return '<svg class="qr" viewBox="-4 -4 ' + (n + 8) + ' ' + (n + 8) + '" role="img" aria-label="Código QR de la carta" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h' + (n + 8) + 'v' + (n + 8) + 'h-' + (n + 8) + 'z"/><path fill="#38000c" d="' + d + '"/></svg>';
   }
   var direccion = pide.get('url') || M.url, casa = seccion('casa').productos[0];
+
+  // ?mesas=6: en vez de la carta, una tarjeta por mesa con su propio QR, y una para la caja con el QR de pago.
+  if (pide.has('mesas')) {
+    var cuantas = +pide.get('mesas') || M.mesas, tarjetas = [], hojas = [];
+    for (var i = 1; i <= cuantas; i++) {
+      var deMesa = direccion && new URL(direccion); if (deMesa) deMesa.searchParams.set('mesa', i);
+      tarjetas.push('<li><h2>Mesa ' + i + '</h2>' + (deMesa && window.qrcode ? qr(deMesa.href) : '<p class="falta">Aquí va el QR cuando la página esté publicada</p>') + '<p>Escanea, elige y pide.<br>Te lo llevamos a esta mesa.</p></li>');
+    }
+    if (M.cobro) tarjetas.push('<li><h2>Paga aquí</h2><img class="qr" src="' + M.cobro.qr + '" alt="QR de pago"><p>Escribe el total de tu pedido.<br>Sale a nombre de ' + M.cobro.nombre + '.</p></li>');
+    while (tarjetas.length) hojas.push('<section class="hoja"><ul class="lienzo tarjetas">' + tarjetas.splice(0, 4).join('') + '</ul></section>');
+    document.getElementById('hojas').innerHTML = hojas.join('');
+    document.querySelector('.aviso-pantalla').textContent = 'Tarjetas para las mesas y la caja, cuatro por hoja carta. Se cortan por las líneas. Pega cada una en su mesa: el número va dentro del QR.';
+    document.head.insertAdjacentHTML('beforeend', '<style>@page { margin: 0; size: letter; }</style>');
+    return;
+  }
+
   // Lo que no tiene precio no se imprime: entra solo cuando el precio esté puesto en datos.js.
   var combos = M.combos.filter(function (c) { return c.precio; }), almuerzo = M.almuerzo.precio ? [M.almuerzo] : [];
 

@@ -21,6 +21,13 @@ test('cada producto tiene nombre, precio entero y un id único, y cada foto tien
   for (const p of conFoto) assert.ok(p.idea, p.id);
 });
 
+test('los datos del local no están en los archivos que van a GitHub', () => {
+  assert.equal(MENU.whatsapp, '');
+  assert.equal(MENU.cobro, null);
+  const fuera = readFileSync(ruta('.gitignore'), 'utf8').split(/\r?\n/);
+  for (const f of ['js/negocio.js', 'fotos/pago-qr.png']) assert.ok(fuera.includes(f), f);
+});
+
 test('cada ingrediente toca instrumentos que existen y que la banda conoce', () => {
   for (const x of [...MENU.portada, ...productos.flatMap((p) => p.pistas)]) {
     assert.ok(x.audio.length, x.de);

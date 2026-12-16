@@ -12,9 +12,10 @@
     nombre: 'Music Star Coffee',
     direccion: 'Av. Mateo Fernández, frente al Colegio Caritas II, Santa Cruz',
     horario: '',     // Ejemplo: 'Lunes a viernes, de 7:00 a 18:30'
-    whatsapp: '',    // Solo números, con código de país. Ejemplo: '591XXXXXXXX'
+    whatsapp: '',    // Solo números, con código de país: '591XXXXXXXX'. El del local está en js/negocio.js, que no va a GitHub
+    cobro: null,     // { qr: 'fotos/pago-qr.png', nombre: 'A nombre de quién' }. También va en js/negocio.js
     url: '',         // La dirección publicada de index.html, para el QR del papel
-    mesas: 0,        // Cuántas mesas hay. Con el número puesto, index.html?mesa=4 arma el pedido de la mesa 4
+    mesas: 0,        // Cuántas mesas hay. Cada una tiene su QR (index.html?mesa=4), que sale de imprimir.html?mesas
     pago: 'en efectivo o con QR',
 
     // Lo que suena en la portada: el cuarteto completo.

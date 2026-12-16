@@ -12,8 +12,10 @@
   var descripcion = function (p) { return p.nombre + '. ' + p.idea; };
   var JAM = 'Los solistas se turnan cada cuatro compases, como en una jam.';
   // Cada mesa tiene su QR: index.html?mesa=4 ya sabe de dónde viene el pedido.
-  var mesa = +(/^[1-9]\d?$/.exec(new URLSearchParams(location.search).get('mesa')) || [0])[0];
-  if (M.mesas && mesa > M.mesas) mesa = 0;
+  // Quien entra por el QR de la carta, que no es de ninguna mesa, escribe su número en el pedido.
+  var numeroDeMesa = function (t) { var n = +(/^[1-9]\d?$/.exec(t) || [0])[0]; return M.mesas && n > M.mesas ? 0 : n; };
+  var mesaDelQr = numeroDeMesa(new URLSearchParams(location.search).get('mesa')), mesa = mesaDelQr;
+  var porWhatsapp = function (texto) { return 'https://wa.me/' + M.whatsapp + '?text=' + encodeURIComponent(texto); };
   // Dos tamaños de cada foto: el celular baja la chica, salvo que la pantalla la pida grande.
   function foto(p, medidas, pronto) {
     return '<img src="fotos/' + p.id + '-640.webp" srcset="fotos/' + p.id + '-640.webp 640w, fotos/' + p.id + '-1024.webp 1024w" sizes="' + medidas + '" width="1024" height="1024" alt="' + descripcion(p) + '"' + (pronto ? '' : ' loading="lazy"') + ' decoding="async">';
@@ -55,7 +57,7 @@
       return '<div class="duo"><div class="duo-foto">' + foto(productos[c.productos[0]], '(min-width: 760px) 50vw, 100vw') + (c.precio ? enFoto(c) : '') + '</div><div class="duo-texto"><p><span class="nombre">' + c.nombre + (c.precio ? ' <span class="precio">' + c.precio + '</span>' : '') + '</span><span class="detalle">' + c.detalle + (c.precio ? '' : ' Pregunta el precio.') + '</span></p>' +
         sonar(c.id, c.productos, 'Escuchar') + '</div></div>';
     }).join('') + '</div></section>' +
-    '<section class="almuerzo borgona" id="almuerzo"><h2>' + M.almuerzo.nombre + (M.almuerzo.precio ? ' <span class="precio">' + M.almuerzo.precio + '</span>' : '') + '</h2><p>' + M.almuerzo.detalle + (M.almuerzo.precio ? '' : ' Pregunta el precio.') + '</p></section>';
+    '<section class="almuerzo borgona" id="almuerzo"><h2>' + M.almuerzo.nombre + (M.almuerzo.precio ? ' <span class="precio">' + M.almuerzo.precio + '</span>' : '') + '</h2><p>' + M.almuerzo.detalle + (M.almuerzo.precio ? '' : ' Pregunta el precio.') + '</p>' + (M.whatsapp ? '<a class="enlace" target="_blank" rel="noopener" href="' + porWhatsapp('Hola, quiero reservar el almuerzo del día.') + '">Reservar por WhatsApp</a>' : '') + '</section>';
 
   $('.pie').innerHTML = '<p class="pie-nombre">' + M.nombre + '</p><p>' + M.direccion + '.' + (M.horario ? '<br>' + M.horario + '.' : '') + '</p><p>Precios en bolivianos (Bs). Pago ' + M.pago + '. Las fotos son referenciales.</p>';
   if (mesa) { $('#mesa').textContent = 'Mesa ' + mesa; $('#mesa').hidden = false; }
@@ -140,15 +142,28 @@
     ultimo = lista; guardar('ultimo-pedido', ultimo); lista = {}; guardar('pedido', lista);
     $('#aviso').textContent = 'Listo, tu pedido quedó guardado para la próxima.'; pintarBarra(); cerrar();
   }
+  function mensaje() {
+    return (mesa ? 'Hola, somos la mesa ' + mesa + '. Queremos pedir:\n' : 'Hola, quiero pedir para llevar:\n') + Object.keys(lista).map(function (id) { return lista[id] + ' × ' + productos[id].nombre; }).join('\n') + '\nTotal: Bs ' + total();
+  }
+  // El QR de pago no trae el monto: la persona lo escribe en la app de su banco.
+  function pagar(abierto) {
+    return '<details class="pagar"' + (abierto ? ' open' : '') + '><summary>Pagar con QR</summary>' +
+      '<img src="' + M.cobro.qr + '" width="955" height="955" alt="Código QR para pagar">' +
+      '<p>Guarda este QR, súbelo en la app de tu banco y escribe <b>Bs ' + total() + '</b>. Sale a nombre de ' + M.cobro.nombre + '.</p>' +
+      (M.whatsapp ? '<p>Después manda el comprobante por el mismo WhatsApp.</p>' : '') +
+      '<a class="enlace" href="' + M.cobro.qr + '" download="pago-music-star-coffee.png">Guardar el QR</a></details>';
+  }
   function pintarPedido() {
-    var ids = Object.keys(lista), texto = (mesa ? 'Hola, somos la mesa ' + mesa + '. Queremos pedir:\n' : 'Hola, quiero pedir:\n') + ids.map(function (id) { return lista[id] + ' × ' + productos[id].nombre; }).join('\n') + '\nTotal: Bs ' + total();
+    var ids = Object.keys(lista), pagando = !!$('.pagar[open]', pedido);
     if (!ids.length) return cerrar();
-    pedido.innerHTML = '<button class="cerrar" type="button" data-cerrar>Cerrar</button><div class="info"><h2 id="pedido-titulo">Tu pedido</h2>' + (mesa ? '<p class="favorito">Mesa ' + mesa + '</p>' : '') +
+    pedido.innerHTML = '<button class="cerrar" type="button" data-cerrar>Cerrar</button><div class="info"><h2 id="pedido-titulo">Tu pedido</h2>' + (mesaDelQr ? '<p class="favorito">Mesa ' + mesa + '</p>' : '') +
       '<ul class="renglones">' + ids.map(function (id) {
         var p = productos[id], b = function (d, t) { return '<button type="button" data-cambiar="' + d + '" data-id="' + id + '" aria-label="' + t + ' ' + p.nombre + '">' + (d > 0 ? '+' : '−') + '</button>'; };
         return (p.sinFoto ? '<li class="sin-foto">' : '<li>' + foto(p, '64px')) + '<span class="nombre">' + p.nombre + ' <span class="precio">' + p.precio * lista[id] + '</span></span><span class="pasos">' + b(-1, 'Quitar uno:') + '<b>' + lista[id] + '</b>' + b(1, 'Agregar otro:') + '</span></li>';
       }).join('') + '</ul><p class="suma"><span>Total</span><span>Bs ' + total() + '</span></p>' +
-      (M.whatsapp ? '<a class="boton" target="_blank" rel="noopener" href="https://wa.me/' + M.whatsapp + '?text=' + encodeURIComponent(texto) + '">Enviar el pedido por WhatsApp</a><p class="muestra">Se abre WhatsApp con el pedido ya escrito. Al enviarlo, llega a la barra.</p>' : '<p class="muestra">Muestra esta pantalla en el mostrador para pedir.</p>') +
+      (M.whatsapp && !mesaDelQr ? '<label class="donde"><span>¿En qué mesa estás?<small>Déjalo vacío si es para llevar.</small></span><input id="donde" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="' + (mesa || '') + '"></label>' : '') +
+      (M.whatsapp ? '<a class="boton" id="enviar" target="_blank" rel="noopener" href="' + porWhatsapp(mensaje()) + '">Enviar el pedido por WhatsApp</a><p class="muestra">Se abre WhatsApp con el pedido ya escrito. Solo falta enviarlo.</p>' : '<p class="muestra">Muestra esta pantalla en el mostrador para pedir.</p>') +
+      (M.cobro ? pagar(pagando) : '') +
       '<button class="enlace" type="button" data-otro>Ya lo pedí, empezar otro</button>' +
       '<button class="enlace" type="button" data-clave="pedido" data-escuchar="Escuchar cómo suena mi pedido">' + TOCAR + '<span>Escuchar cómo suena mi pedido</span></button>' + (Musica.solistas(sumar(ids)) > 1 ? '<p>' + JAM + '</p>' : '') + '<canvas class="cuerdas" aria-hidden="true"></canvas></div>';
     activas = new Cuerdas($('.cuerdas', pedido));
@@ -218,6 +233,12 @@
     } else if ((b = e.target.closest('[data-sumar]'))) {
       cambiar(p.id, 1); confirmar(b, lista[p.id]);
     }
+  });
+  pedido.addEventListener('input', function (e) {
+    if (e.target.id !== 'donde') return;
+    e.target.value = e.target.value.replace(/\D|^0+/g, ''); mesa = numeroDeMesa(e.target.value);
+    $('#enviar').href = porWhatsapp(mensaje());
+    $('small', e.target.parentNode).textContent = e.target.value && !mesa ? 'Hay mesas del 1 al ' + M.mesas + '.' : 'Déjalo vacío si es para llevar.';
   });
   pedido.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cambiar]');

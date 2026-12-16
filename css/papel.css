@@ -49,6 +49,13 @@ h1, h2 { font-family: var(--letra); font-style: italic; font-weight: 400; letter
 .nota { margin-top: 2.2mm; }
 .columnas ul { margin-top: 3mm; }
 .columnas li + li { margin-top: 2.3mm; }
+/* ---------- Tarjetas de mesa: ?mesas=6 ---------- */
+.tarjetas { display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
+.tarjetas li { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; outline: .1mm dashed var(--borgona); }
+.tarjetas h2 { font-size: 44pt; line-height: 1; margin-bottom: 7mm; font-variant-numeric: lining-nums; }
+.tarjetas .qr, .tarjetas .falta { width: 58mm; height: 58mm; margin: 0 0 6mm; }
+.tarjetas p { max-width: 82mm; font-size: 13pt; line-height: 1.35; }
+
 footer { position: absolute; left: var(--margen); right: var(--margen); bottom: 12mm; font-size: 10.5pt; }
 
 .aviso-pantalla { max-width: 216mm; margin: 24px auto; padding: 0 16px; }

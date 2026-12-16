@@ -33,7 +33,15 @@ La carta anterior era larga, oscura y difícil de leer. Las personas la miran de
 
 Cada producto tiene un "+" a la vista: un toque lo suma, sin abrir nada ni mover la página. Después aparece el "−" para quitar. Tocar la foto es aparte, para oír la bebida y ver qué lleva.
 
-Con `index.html?mesa=4`, la página sabe de qué mesa viene el pedido. Con un número de WhatsApp puesto en `js/datos.js`, el botón abre WhatsApp con el pedido ya escrito. No hay servidor ni cuentas de usuario.
+Cada mesa tiene su propio QR, que abre `index.html?mesa=4`: la página sabe de qué mesa viene el pedido. El QR de la carta impresa es general, así que quien entra por ahí escribe su número de mesa, o lo deja vacío si es para llevar. Las tarjetas salen de `imprimir.html?mesas=6`, cuatro por hoja.
+
+El botón abre WhatsApp con la mesa, el pedido y el total ya escritos. Debajo está el QR de pago, para guardarlo y subirlo en la app del banco. No hay servidor ni cuentas de usuario.
+
+El WhatsApp y el QR de pago van en `js/negocio.js` y `fotos/pago-qr.png`, que no se suben a GitHub. Sin ellos, la página es una muestra: pide mostrar el pedido en el mostrador.
+
+```js
+Object.assign(window.MENU, { whatsapp: '591XXXXXXXX', cobro: { qr: 'fotos/pago-qr.png', nombre: 'A nombre de quién' } });
+```
 
 El pedido queda guardado en el celular: si la persona se va sin pedir, al volver sigue ahí. La próxima vez, la página le ofrece pedir lo mismo. Solo se guardan productos y cantidades, y los precios salen siempre de `js/datos.js`.
 
@@ -90,7 +98,7 @@ Este proyecto se hizo con ayuda de IA. El código, el diseño y la composición 
 
 ## Pendiente
 
-- Horario, número de WhatsApp, cantidad de mesas y precio de los combos y del almuerzo.
+- Horario, dirección de la página, cantidad de mesas y precio de los combos y del almuerzo.
 - Confirmar los precios marcados como `provisional` en `js/datos.js`.
 - Registro de pedidos y puntos, si se aprueba el diseño.
 - Cambiar las fotos generadas por fotos reales.
