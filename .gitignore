@@ -1,4 +1,5 @@
 originales/
 __pycache__/
+.wrangler/
 js/negocio.js
 fotos/pago-qr.png

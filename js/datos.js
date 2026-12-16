@@ -16,7 +16,7 @@
     horario: null,   // Ejemplo: { dias: [1, 2, 3, 4, 5], abre: '7:00', cierra: '18:30' }. El 1 es lunes. Con null, la página no dice nada
     whatsapp: '',    // Solo números, con código de país: '591XXXXXXXX'. El del local está en js/negocio.js, que no va a GitHub
     cobro: null,     // { qr: 'fotos/pago-qr.png', nombre: 'A nombre de quién' }. También va en js/negocio.js
-    url: '',         // La dirección publicada de index.html, para el QR del papel
+    url: 'https://music-star-coffee.pages.dev/',   // La dirección publicada, para el QR del papel. Si cambia, cambia también og:image en index.html
     mesas: 0,        // Cuántas mesas hay. Cada una tiene su QR (index.html?mesa=4), que sale de imprimir.html?mesas
     pago: 'en efectivo o con QR',
 

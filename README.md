@@ -101,7 +101,9 @@ Edita `precio` en `js/datos.js`. Cambia en el celular y en el papel; los PDF se 
 ## Poner el horario y publicar
 
 - El horario va en `js/datos.js`: `horario: { dias: [1, 2, 3, 4, 5], abre: '7:00', cierra: '18:30' }`. El 1 es lunes.
-- Al publicar, la dirección va en `url`, en ese mismo archivo, y en `og:image`, en `index.html`, completa. Si falta una, la prueba avisa: sin la dirección completa, WhatsApp no muestra la foto.
+- La página está en Cloudflare Pages. Para subir un cambio: `node herramientas/publicar.mjs`. Corre las pruebas y sube solo lo que usa el celular; con `--probar` arma la carpeta y no sube nada. La primera vez en una computadora: `npx wrangler login`.
+- La dirección va en `url`, en `js/datos.js`, y en `og:image`, en `index.html`, completa. Si no coinciden, la prueba avisa: sin la dirección completa, WhatsApp no muestra la foto.
+- El QR de la tapa y los de las mesas llevan esa dirección. Si cambia, se vuelven a generar los PDF y se reimprime.
 
 ## Créditos
 
@@ -120,7 +122,7 @@ Este proyecto se hizo con ayuda de IA. El código, el diseño y la composición 
 
 ## Pendiente
 
-- Horario, dirección de la página, cantidad de mesas y precio del almuerzo.
+- Horario, cantidad de mesas y precio del almuerzo.
 - Confirmar los precios marcados como `provisional` en `js/datos.js`.
 - Registro de pedidos y puntos, si se aprueba el diseño.
 - Cambiar las fotos generadas por fotos reales.
