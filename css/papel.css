@@ -43,12 +43,12 @@ h1, h2 { font-family: var(--letra); font-style: italic; font-weight: 400; letter
 .alergia { margin-top: 2mm; font-size: 10.5pt; line-height: 1.35; }
 .pentagrama { position: absolute; left: -3mm; right: -3mm; top: 56mm; }
 .pentagrama i { display: block; height: 1.6mm; border-top: .1mm solid var(--borgona); }
-.columnas { position: absolute; left: var(--margen); right: var(--margen); top: 72mm; display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; }
-.columnas section + section { margin-top: 8.5mm; }
+.columnas { position: absolute; left: var(--margen); right: var(--margen); top: 68mm; display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; }
+.columnas section + section { margin-top: 5.6mm; }
 .columnas h2 { font-size: 29pt; line-height: 1; }
 .nota { margin-top: 2.2mm; }
-.columnas ul { margin-top: 3mm; }
-.columnas li + li { margin-top: 2.3mm; }
+.columnas ul { margin-top: 2.2mm; }
+.columnas li + li { margin-top: 1.7mm; }
 /* ---------- Tarjetas de mesa: ?mesas=6 ---------- */
 .tarjetas { display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
 .tarjetas li { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; outline: .1mm dashed var(--borgona); }

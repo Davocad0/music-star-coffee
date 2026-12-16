@@ -79,8 +79,9 @@
       return r;
     },
     // Una cuerda del pentagrama (0 es la de abajo): una guitarra de verdad. Cuanto más rápido pasa el dedo, más clara suena.
+    // Solo suena sobre la música: quien no la puso no tiene que oír nada, aunque roce las cuerdas al bajar.
     puntear: function (linea, fuerza) {
-      encender();
+      if (!Musica.suena) return;
       sonido('cuerda-' + (linea + 1)).then(function (b) {
         var f = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain();
         f.buffer = b; q.type = 'lowpass'; q.frequency.value = 900 + fuerza * 5000; g.gain.value = 0.25 + fuerza * 0.6;

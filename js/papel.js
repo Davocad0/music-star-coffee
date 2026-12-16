@@ -31,14 +31,15 @@
   }
 
   // Lo que no tiene precio no se imprime: entra solo cuando el precio esté puesto en datos.js.
-  var combos = M.combos.filter(function (c) { return c.precio; }), almuerzo = M.almuerzo.precio ? [M.almuerzo] : [];
+  // De los combos va solo el nombre y el precio: se entienden sin explicar. El almuerzo va al pie, en una línea.
+  var combos = M.combos.filter(function (c) { return c.precio; }).map(function (c) { return { nombre: c.nombre, precio: c.precio }; });
 
   document.getElementById('hojas').innerHTML =
     '<section class="hoja tapa"><div class="lienzo">' +
       '<h1>Music Star<br>Coffee</h1>' +
       '<figure class="tema">' + window.TEMA + '</figure>' +
       '<div class="escanea">' + (direccion && window.qrcode ? qr(direccion) + '<p>Este blues suena en tu celular.<br>Escanea, escúchalo y pide.</p>' : '<p class="falta">Aquí va el QR cuando la página esté publicada</p>') + '</div>' +
-      '<p class="lugar">' + M.direccion + (M.horario ? '<br>' + M.horario : '') + '</p>' +
+      '<p class="lugar">' + M.direccion + (M.horario ? '<br>' + Reglas.horario() : '') + '</p>' +
     '</div></section>' +
 
     '<section class="hoja carta"><div class="lienzo">' +
@@ -46,12 +47,17 @@
         '<div><p class="lema">' + casa.detalle + '</p>' + (casa.alergia ? '<p class="alergia">' + casa.alergia + '</p>' : '') + '</div></header>' +
       '<div class="pentagrama" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
       '<div class="columnas"><div>' + parte('frios') + parte('jugos') + parte('horno') + '</div><div>' + parte('cafe') + parte('postres') +
-        (combos.length || almuerzo.length ? bloque('Combos', combos.concat(almuerzo)) : '') + '</div></div>' +
-      '<footer>Precios en bolivianos (Bs). Pago ' + M.pago + '. Todo el café se puede pedir para llevar.</footer>' +
+        (combos.length ? bloque('Combos', combos) : '') + '</div></div>' +
+      '<footer>' + (M.almuerzo.precio ? '<b>' + M.almuerzo.nombre + ', ' + M.almuerzo.precio + '.</b> ' + M.almuerzo.detalle + '<br>' : '') + 'Precios en bolivianos (Bs). Pago ' + M.pago + '. Todo el café se puede pedir para llevar.</footer>' +
     '</div></section>';
 
   var porConfirmar = M.secciones.reduce(function (t, s) { return t.concat(s.productos); }, []).filter(function (p) { return p.provisional; });
   if (porConfirmar.length) document.querySelector('.aviso-pantalla').insertAdjacentHTML('beforeend', ' <b>Precios por confirmar antes de imprimir: ' + porConfirmar.map(function (p) { return p.nombre + ' ' + p.precio; }).join(', ') + '.</b>');
+
+  // Si se agregan productos y la lista pisa el pie, avisa antes de imprimir.
+  document.fonts.ready.then(function () {
+    if (document.querySelector('.columnas').getBoundingClientRect().bottom > document.querySelector('footer').getBoundingClientRect().top) document.querySelector('.aviso-pantalla').insertAdjacentHTML('beforeend', ' <b>La lista no entra en la hoja: saca un producto o acorta una descripción.</b>');
+  });
 
   // ?imprenta: agrega 3 mm de sangrado por lado, para que el corte no deje un filo blanco.
   if (pide.has('imprenta')) document.documentElement.classList.add('imprenta');

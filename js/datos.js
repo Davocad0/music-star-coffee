@@ -5,13 +5,15 @@
   - provisional: true marca un precio propuesto que falta confirmar. Al confirmarlo, se borra esa palabra.
   - La foto de cada producto está en fotos/<id>-640.webp y fotos/<id>-1024.webp. "idea" dice qué tiene que ver
     la bebida con el instrumento: cada foto es una sola idea. Una sección con sinFotos: true sale como lista.
-  - Un combo es como un producto: su foto muestra los dos y está en fotos/<id>-640.webp y -1024.webp.
+  - Un combo son dos productos que juntos cuestan menos. Quien los lleva sueltos paga lo mismo que el combo.
+    "hasta" dice a qué hora deja de salir primero. Su foto muestra los dos y está en fotos/<id>-640.webp y -1024.webp.
+  - "sugiere" es lo que se ofrece una vez, en el pedido, a quien lleva solo para tomar o solo para comer.
 */
 (function (global) {
   global.MENU = {
     nombre: 'Music Star Coffee',
     direccion: 'Av. Mateo Fernández, frente al Colegio Caritas II, Santa Cruz',
-    horario: '',     // Ejemplo: 'Lunes a viernes, de 7:00 a 18:30'
+    horario: null,   // Ejemplo: { dias: [1, 2, 3, 4, 5], abre: '7:00', cierra: '18:30' }. El 1 es lunes. Con null, la página no dice nada
     whatsapp: '',    // Solo números, con código de país: '591XXXXXXXX'. El del local está en js/negocio.js, que no va a GitHub
     cobro: null,     // { qr: 'fotos/pago-qr.png', nombre: 'A nombre de quién' }. También va en js/negocio.js
     url: '',         // La dirección publicada de index.html, para el QR del papel
@@ -20,7 +22,7 @@
 
     secciones: [
       {
-        id: 'casa', titulo: 'La especialidad', corto: 'Bossa', fondo: 'borgona',
+        id: 'casa', titulo: 'La especialidad', corto: 'Bossa', fondo: 'borgona', bebida: true, sugiere: 'brownie',
         nota: 'La receta de la casa.',
         productos: [
           {
@@ -32,7 +34,7 @@
         ]
       },
       {
-        id: 'frios', titulo: 'Frappés y fríos', corto: 'Frappés', fondo: 'hielo',
+        id: 'frios', titulo: 'Frappés y fríos', corto: 'Frappés', fondo: 'hielo', bebida: true, sugiere: 'brownie',
         nota: 'Con hielo, para el calor de Santa Cruz.',
         extra: { nombre: 'Crema batida', precio: 3 },
         productos: [
@@ -59,7 +61,7 @@
         ]
       },
       {
-        id: 'cafe', titulo: 'Café', corto: 'Café', fondo: 'borgona',
+        id: 'cafe', titulo: 'Café', corto: 'Café', fondo: 'borgona', bebida: true, sugiere: 'croissant',
         nota: 'En grano y molido en el momento. Todo se puede pedir para llevar.',
         productos: [
           {
@@ -95,7 +97,7 @@
         ]
       },
       {
-        id: 'jugos', titulo: 'Jugos', corto: 'Jugos', fondo: 'hielo',
+        id: 'jugos', titulo: 'Jugos', corto: 'Jugos', fondo: 'hielo', bebida: true, sugiere: 'saltena',
         nota: 'Exprimidos en el momento.',
         productos: [
           {
@@ -111,7 +113,7 @@
         ]
       },
       {
-        id: 'postres', titulo: 'Postres', corto: 'Postres', fondo: 'borgona',
+        id: 'postres', titulo: 'Postres', corto: 'Postres', fondo: 'borgona', sugiere: 'capuchino',
         nota: 'Caliente y frío en la misma cuchara.',
         productos: [
           {
@@ -132,7 +134,7 @@
         ]
       },
       {
-        id: 'horno', titulo: 'Del horno', corto: 'Horno', fondo: 'borgona', sinFotos: true,
+        id: 'horno', titulo: 'Del horno', corto: 'Horno', fondo: 'borgona', sinFotos: true, sugiere: 'jugo-de-naranja',
         nota: 'Para acompañar lo que pidas.',
         productos: [
           {
@@ -140,7 +142,7 @@
             detalle: '', precio: 9
           },
           {
-            id: 'saltena', nombre: 'Salteña',
+            id: 'saltena', nombre: 'Salteña', una: true,
             detalle: '', precio: 7
           },
           {
@@ -156,12 +158,12 @@
     ],
 
     combos: [
-      { id: 'combo-entrada', nombre: 'Capuchino y croissant', detalle: 'Para la entrada.', precio: null, idea: 'Los dos van en el mismo disco.', productos: ['capuchino', 'croissant'] },
-      { id: 'combo-salida', nombre: 'Frappé y brownie', detalle: 'Para la salida.', precio: null, idea: 'El frappé es el micrófono y el brownie, su amplificador.', productos: ['frappe-de-cafe', 'brownie'] }
+      { id: 'combo-entrada', nombre: 'Capuchino y croissant', detalle: 'Para la entrada.', precio: 21, hasta: '10:00', fondo: 'borgona', idea: 'Los dos van en el mismo disco.', productos: ['capuchino', 'croissant'] },
+      { id: 'combo-salida', nombre: 'Frappé de café y brownie', detalle: 'Para la salida.', precio: 25, fondo: 'hielo', idea: 'El frappé es el micrófono y el brownie, su amplificador.', productos: ['frappe-de-cafe', 'brownie'] }
     ],
 
     almuerzo: {
-      nombre: 'Almuerzo del día', precio: null,
+      nombre: 'Almuerzo del día', precio: null, dias: [1, 2, 3, 4, 5], hasta: '10:00',
       detalle: 'De lunes a viernes. Reserva por WhatsApp hasta las 10:00.'
     }
   };

@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- La imagen que sale al compartir el enlace (fotos/compartir.jpg, 1200 x 630). Se abre con el servidor local y se le saca una captura. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..500&family=Hanken+Grotesk:wght@400..600&display=swap">
+<style>
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: radial-gradient(90% 120% at 12% 0%, #5a0519 0%, #38000c 62%); color: #f4f2ef; font: 400 30px/1.35 'Hanken Grotesk', sans-serif; }
+  .disco { position: absolute; width: 720px; height: 720px; right: -56px; top: -36px; }
+  .disco img { position: absolute; }
+  .disco::before { content: ''; position: absolute; inset: 14% 4% 2% 10%; border-radius: 50%; background: #120004; filter: blur(30px); opacity: .8; }
+  .taza { inset: 0; width: 100%; }
+  .espuma { left: 18.65%; top: 15.23%; width: 62.11%; }
+  .brazo { left: 66%; top: -3%; width: 32.15%; transform-origin: 49.2% 19.5%; transform: rotate(36deg); filter: drop-shadow(-5px 9px 7px rgba(30, 0, 8, .45)); }
+  .texto { position: absolute; left: 64px; bottom: 74px; }
+  h1 { margin: 0 0 30px -4px; font: italic 400 106px/.9 'Bodoni Moda', serif; letter-spacing: -.025em; }
+  p { margin: 0; color: #e6d9d6; }
+</style>
+<div class="disco"><img class="taza" src="../fotos/portada-taza.webp" alt=""><img class="espuma" src="../fotos/portada-espuma.webp" alt=""><img class="brazo" src="../fotos/portada-brazo.webp" alt=""></div>
+<div class="texto"><h1>Music Star<br>Coffee</h1><p>Mira la carta y pide desde tu celular</p></div>
