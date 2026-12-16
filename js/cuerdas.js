@@ -35,7 +35,7 @@
     }
     function cuadro(t) {
       var dt = Math.min(0.04, (t - t0) / 1000); t0 = t;
-      var suena = !!global.Musica.clave, n = suena ? global.Musica.niveles(5) : null, viva = suena;
+      var suena = global.Musica.suena, n = suena ? global.Musica.niveles(5) : null, viva = suena;
       lineas.forEach(function (l, i) {
         l.fase += l.ritmo * dt; l.fuerza *= Math.exp(-2.6 * dt);
         if (n) l.fuerza = Math.max(l.fuerza, Math.pow(n[4 - i], 2) * alto * 0.15);

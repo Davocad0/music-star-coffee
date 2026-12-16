@@ -5,12 +5,10 @@
   M.secciones.forEach(function (s) { s.productos.forEach(function (p) { p.seccion = s.id; p.fondo = s.fondo; p.sinFoto = !!s.sinFotos; productos[p.id] = p; }); });
   // Un combo con precio se pide como un producto más.
   M.combos.forEach(function (c) {
-    if (c.precio) productos[c.id] = { id: c.id, nombre: c.nombre, precio: c.precio, sinFoto: true, combo: true, pistas: c.productos.reduce(function (t, id) { return t.concat(productos[id].pistas); }, []) };
+    if (c.precio) productos[c.id] = { id: c.id, nombre: c.nombre, precio: c.precio, idea: c.idea, combo: true };
   });
 
-  var TOCAR = '<svg viewBox="0 0 40 40" aria-hidden="true"><path class="ico-tocar" d="M8 3v34l29-17z"/><path class="ico-pausa" d="M7 4h9v32H7zM24 4h9v32h-9z"/></svg>';
   var descripcion = function (p) { return p.nombre + '. ' + p.idea; };
-  var JAM = 'Los solistas se turnan cada cuatro compases, como en una jam.';
   // Cada mesa tiene su QR: index.html?mesa=4 ya sabe de dónde viene el pedido.
   // Quien entra por el QR de la carta, que no es de ninguna mesa, escribe su número en el pedido.
   var numeroDeMesa = function (t) { var n = +(/^[1-9]\d?$/.exec(t) || [0])[0]; return M.mesas && n > M.mesas ? 0 : n; };
@@ -42,20 +40,18 @@
   function cabeza(s) {
     return '<div class="cabeza"><h2>' + s.titulo + '</h2><p>' + s.nota + (s.extra ? ' Con ' + s.extra.nombre.toLowerCase() + ', ' + s.extra.precio + ' más.' : '') + '</p></div>';
   }
-  var sonar = function (clave, ids, texto) { return '<button class="enlace" type="button" data-suena="' + clave + '" data-ids="' + ids.join() + '" data-escuchar="' + texto + '">' + TOCAR + '<span>' + texto + '</span></button>'; };
   function casa(s) {
     var p = s.productos[0];
     return '<section class="casa ' + s.fondo + '" id="' + s.id + '"><a class="pieza" href="#' + p.id + '" data-producto="' + p.id + '"><span class="foto">' + foto(p, '(min-width: 760px) 55vw, 100vw', true) + '</span></a>' +
       '<div class="casa-texto"><p class="favorito">La especialidad de la casa</p><h2>' + p.nombre + ' <span class="precio">' + p.precio + '</span></h2><p class="detalle">' + p.detalle + '</p><p>' + p.historia + '</p>' +
-      '<p class="casa-botones"><button class="boton" type="button" data-agregar="' + p.id + '">Agregar a mi pedido</button>' + sonar(p.id, [p.id], 'Escuchar la ' + p.nombre) + '</p></div></section>';
+      '<p class="casa-botones"><button class="boton" type="button" data-agregar="' + p.id + '">Agregar a mi pedido</button></p></div></section>';
   }
   $('#menu').innerHTML = M.secciones.map(function (s) {
     if (s.id === 'casa') return casa(s);
     return '<section class="seccion ' + s.fondo + '" id="' + s.id + '">' + cabeza(s) + (s.sinFotos ? '<ul class="lista">' + s.productos.map(renglon).join('') + '</ul></section>' : '<ul class="galeria' + ({ 2: ' galeria--dos', 3: ' galeria--tres', 6: ' galeria--tres' }[s.productos.length] || '') + '">' + s.productos.map(pieza).join('') + '</ul></section>');
   }).join('') +
-    '<section class="seccion hielo" id="combos"><div class="cabeza"><h2>Combos</h2><p>Dos que ya suenan bien juntos.</p></div><div class="duos">' + M.combos.map(function (c) {
-      return '<div class="duo"><div class="duo-foto">' + foto(productos[c.productos[0]], '(min-width: 760px) 50vw, 100vw') + (c.precio ? enFoto(c) : '') + '</div><div class="duo-texto"><p><span class="nombre">' + c.nombre + (c.precio ? ' <span class="precio">' + c.precio + '</span>' : '') + '</span><span class="detalle">' + c.detalle + (c.precio ? '' : ' Pregunta el precio.') + '</span></p>' +
-        sonar(c.id, c.productos, 'Escuchar') + '</div></div>';
+    '<section class="seccion hielo" id="combos"><div class="cabeza"><h2>Combos</h2><p>Dos que suenan bien juntos.</p></div><div class="duos">' + M.combos.map(function (c) {
+      return '<div class="duo"><div class="duo-foto">' + foto(c, '(min-width: 760px) 50vw, 100vw') + (c.precio ? enFoto(c) : '') + '</div><div class="duo-texto"><p><span class="nombre">' + c.nombre + (c.precio ? ' <span class="precio">' + c.precio + '</span>' : '') + '</span><span class="detalle">' + c.detalle + (c.precio ? '' : ' Pregunta el precio.') + '</span></p></div></div>';
     }).join('') + '</div></section>' +
     '<section class="almuerzo borgona" id="almuerzo"><h2>' + M.almuerzo.nombre + (M.almuerzo.precio ? ' <span class="precio">' + M.almuerzo.precio + '</span>' : '') + '</h2><p>' + M.almuerzo.detalle + (M.almuerzo.precio ? '' : ' Pregunta el precio.') + '</p>' + (M.whatsapp ? '<a class="enlace" target="_blank" rel="noopener" href="' + porWhatsapp('Hola, quiero reservar el almuerzo del día.') + '">Reservar por WhatsApp</a>' : '') + '</section>';
 
@@ -65,23 +61,31 @@
   // ---------- Índice ----------
   var partes = M.secciones.map(function (s) { return { id: s.id, t: s.corto }; }).concat([{ id: 'combos', t: 'Combos' }, { id: 'almuerzo', t: 'Almuerzo' }]);
   var indice = $('.indice');
-  indice.innerHTML = partes.map(function (f) { return '<a href="#' + f.id + '">' + f.t + '</a>'; }).join('');
+  indice.insertAdjacentHTML('beforeend', partes.map(function (f) { return '<a href="#' + f.id + '">' + f.t + '</a>'; }).join(''));
   function marcar() {
     var y = indice.getBoundingClientRect().bottom + 80, actual = -1, fin = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     partes.forEach(function (f, i) { if (document.getElementById(f.id).getBoundingClientRect().top <= y) actual = i; });
     if (fin) actual = partes.length - 1;
-    Array.from(indice.children).forEach(function (a, i) { if (i !== actual) return a.removeAttribute('aria-current'); if (a.hasAttribute('aria-current')) return; a.setAttribute('aria-current', 'true'); indice.scrollTo({ left: a.offsetLeft - (indice.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); });
+    indice.querySelectorAll('a').forEach(function (a, i) { if (i !== actual) return a.removeAttribute('aria-current'); if (a.hasAttribute('aria-current')) return; a.setAttribute('aria-current', 'true'); indice.scrollTo({ left: a.offsetLeft - (indice.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); });
   }
   addEventListener('scroll', marcar, { passive: true });
 
   // ---------- Música ----------
-  var principales = new Cuerdas($('#cuerdas')), activas = principales;
-  var alternar = function (clave, pistas) { if (Musica.clave === clave) Musica.parar(); else Musica.tocar(clave, pistas); };
-  var sumar = function (ids) { return ids.reduce(function (t, id) { return t.concat(productos[id].pistas); }, []); };
-  $('#poner').addEventListener('click', function () { alternar('portada', M.portada); });
+  // Una sola música, la de la portada. Sigue mientras la persona mira la carta, y se pausa también desde el índice.
+  var cuerdas = new Cuerdas($('#cuerdas')), alternar = function () { if (Musica.suena) Musica.parar(); else Musica.tocar(); };
+  $('#poner').addEventListener('click', alternar); $('#pausa').addEventListener('click', alternar);
+  Musica.alCambiar(function () {
+    var b = $('#poner'), si = Musica.suena;
+    document.documentElement.classList.toggle('suena', si && !Musica.cargando);
+    b.classList.toggle('tocando', si); b.lastElementChild.textContent = !si ? 'Poner música' : Musica.cargando ? 'Llegan los músicos' : 'Pausar';
+    $('#pausa').hidden = !si; if (si) cuerdas.mover();
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && Musica.suena) Musica.parar(); });
+
+  // ---------- Agregar ----------
   $('#menu').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-suena]'); if (b) alternar(b.dataset.suena, sumar(b.dataset.ids.split(',')));
-    if ((b = e.target.closest('[data-agregar]'))) {
+    var b = e.target.closest('[data-agregar]');
+    if (b) {
       cambiar(b.dataset.agregar, 1); confirmar(b, lista[b.dataset.agregar]);
     }
     if ((b = e.target.closest('[data-d]'))) {
@@ -93,16 +97,6 @@
     b.textContent = 'Agregado. Llevas ' + n;
     clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = 'Agregar otro'; }, 1500);
   }
-  function boton(b, si, texto) { b.classList.toggle('tocando', si); b.lastElementChild.textContent = !si ? texto : Musica.cargando ? 'Llegan los músicos' : 'Pausar'; }
-  Musica.alCambiar(function (clave) {
-    document.documentElement.classList.toggle('suena', clave === 'portada' && !Musica.cargando);
-    boton($('#poner'), clave === 'portada', 'Poner música');
-    document.querySelectorAll('[data-suena]').forEach(function (b) { boton(b, b.dataset.suena === clave, b.dataset.escuchar); });
-    document.querySelectorAll('.lamina [data-escuchar]').forEach(function (b) { boton(b, clave === b.dataset.clave, b.dataset.escuchar); });
-    if (clave) activas.mover();
-  });
-  addEventListener('load', function () { setTimeout(Musica.preparar, 1500); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden && Musica.clave) Musica.parar(); });
 
   // ---------- El pedido ----------
   // Queda guardado en este celular, y en ningún otro lado: si la persona se va sin pedir, al volver sigue ahí.
@@ -164,27 +158,18 @@
       (M.whatsapp && !mesaDelQr ? '<label class="donde"><span>¿En qué mesa estás?<small>Déjalo vacío si es para llevar.</small></span><input id="donde" type="text" inputmode="numeric" maxlength="2" autocomplete="off" value="' + (mesa || '') + '"></label>' : '') +
       (M.whatsapp ? '<a class="boton" id="enviar" target="_blank" rel="noopener" href="' + porWhatsapp(mensaje()) + '">Enviar el pedido por WhatsApp</a><p class="muestra">Se abre WhatsApp con el pedido ya escrito. Solo falta enviarlo.</p>' : '<p class="muestra">Muestra esta pantalla en el mostrador para pedir.</p>') +
       (M.cobro ? pagar(pagando) : '') +
-      '<button class="enlace" type="button" data-otro>Ya lo pedí, empezar otro</button>' +
-      '<button class="enlace" type="button" data-clave="pedido" data-escuchar="Escuchar cómo suena mi pedido">' + TOCAR + '<span>Escuchar cómo suena mi pedido</span></button>' + (Musica.solistas(sumar(ids)) > 1 ? '<p>' + JAM + '</p>' : '') + '<canvas class="cuerdas" aria-hidden="true"></canvas></div>';
-    activas = new Cuerdas($('.cuerdas', pedido));
+      '<button class="enlace" type="button" data-otro>Ya lo pedí, empezar otro</button></div>';
   }
 
   // ---------- Láminas: el producto abierto y el pedido. Cada una tiene su dirección (#frappe-oreo). ----------
   var disco = $('#disco'), pedido = $('#pedido'), abierto = null, origen = null;
 
   function pintarProducto(p) {
-    var varias = p.pistas.length > 1, jam = Musica.solistas(p.pistas) > 1;
     disco.className = 'lamina ' + p.fondo + (p.sinFoto ? ' sin-foto' : '');
     disco.innerHTML = '<button class="cerrar" type="button" data-cerrar>Cerrar</button>' + (p.sinFoto ? '' : '<div class="lamina-foto">' + foto(p, '(min-width: 760px) 55vw, 100vw', true) + '</div>') +
-      '<div class="info"><canvas class="cuerdas" aria-hidden="true"></canvas><h2 id="disco-nombre">' + p.nombre + '</h2>' + (p.idea ? '<p class="idea">' + p.idea + '</p>' : '') +
+      '<div class="info"><h2 id="disco-nombre">' + p.nombre + '</h2>' + (p.idea ? '<p class="idea">' + p.idea + '</p>' : '') +
       '<p class="resumen"><span>' + (p.detalle || M.secciones.find(function (s) { return s.id === p.seccion; }).nota) + '</span><span class="precio">Bs ' + p.precio + '</span></p>' +
-      '<button class="boton" type="button" data-sumar>Agregar a mi pedido</button>' + (p.historia ? '<p class="historia">' + p.historia + '</p>' : '') + (p.alergia ? '<p class="historia">' + p.alergia + '</p>' : '') +
-      '<div class="mezcla"><button class="enlace" type="button" data-clave="' + p.id + '" data-escuchar="Escuchar a qué suena">' + TOCAR + '<span>Escuchar a qué suena</span></button>' +
-      (varias ? '<p>Cada ingrediente toca un instrumento. Apágalos y préndelos: cambia la canción, no tu pedido.' + (jam ? ' ' + JAM : '') + '</p>' : '') +
-      p.pistas.map(function (x, i) {
-        return varias ? '<button type="button" class="pista" aria-pressed="true" data-pista="' + i + '"><span class="llave"></span><span class="de">' + x.de + '</span><span class="toca">' + x.toca + '</span></button>'
-          : '<p class="pista"><span class="de">' + x.de + '</span><span class="toca">' + x.toca + '</span></p>';
-      }).join('') + '</div></div>';
+      '<button class="boton" type="button" data-sumar>Agregar a mi pedido</button>' + (p.historia ? '<p class="historia">' + p.historia + '</p>' : '') + (p.alergia ? '<p class="historia">' + p.alergia + '</p>' : '') + '</div>';
   }
   function despegar(desde) {   // la foto crece desde su lugar en la carta
     var f = $('.lamina-foto', disco);
@@ -194,13 +179,12 @@
   }
   function mostrar() {
     var id = decodeURIComponent(location.hash.slice(1)), p = productos[id]; if (p && p.combo) p = null;
-    if (Musica.clave && (abierto || pedido.open || p || id === 'mi-pedido')) Musica.parar();
     if (disco.open && !p) disco.close();
     if (pedido.open && id !== 'mi-pedido') pedido.close();
-    abierto = p ? id : null; activas = principales;
+    abierto = p ? id : null;
     if (p) {
       pintarProducto(p); if (!disco.open) disco.showModal();
-      disco.scrollTop = 0; despegar(origen); activas = new Cuerdas($('.cuerdas', disco));
+      disco.scrollTop = 0; despegar(origen);
     } else if (id === 'mi-pedido' && cuantos()) { if (!pedido.open) pedido.showModal(); pintarPedido(); }
     document.documentElement.classList.toggle('con-lamina', disco.open || pedido.open);
     origen = null;
@@ -223,16 +207,7 @@
     d.addEventListener('click', function (e) { if (e.target === d && d === disco && matchMedia('(min-width: 760px)').matches) { var r = d.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) return; cerrar(); } else if (e.target.closest('[data-cerrar]')) cerrar(); });
   });
   disco.addEventListener('click', function (e) {
-    var p = productos[abierto], b;
-    if (!p) return;
-    if (e.target.closest('[data-escuchar]')) {
-      alternar(p.id, p.pistas.map(function (x, i) { var t = $('[data-pista="' + i + '"]', disco); return Object.assign({ callada: !!t && t.getAttribute('aria-pressed') === 'false' }, x); }));
-    } else if ((b = e.target.closest('[data-pista]'))) {
-      var prendida = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', prendida);
-      if (Musica.clave === p.id) Musica.callar(+b.dataset.pista, !prendida);
-    } else if ((b = e.target.closest('[data-sumar]'))) {
-      cambiar(p.id, 1); confirmar(b, lista[p.id]);
-    }
+    var b = e.target.closest('[data-sumar]'); if (b && productos[abierto]) { cambiar(abierto, 1); confirmar(b, lista[abierto]); }
   });
   pedido.addEventListener('input', function (e) {
     if (e.target.id !== 'donde') return;
@@ -242,15 +217,14 @@
   });
   pedido.addEventListener('click', function (e) {
     var b = e.target.closest('[data-cambiar]');
-    if (e.target.closest('[data-escuchar]')) alternar('pedido', sumar(Object.keys(lista)));
-    else if (e.target.closest('[data-otro]')) empezarOtro();
+    if (e.target.closest('[data-otro]')) empezarOtro();
     else if (b) {
-      var id = b.dataset.id, d = b.dataset.cambiar; if (Musica.clave) Musica.parar(); cambiar(id, +d); pintarPedido();
+      var id = b.dataset.id, d = b.dataset.cambiar; cambiar(id, +d); pintarPedido();
       var f = $('[data-id="' + id + '"][data-cambiar="' + d + '"]', pedido); if (f) f.focus();
     }
   });
 
   // ---------- Arranque ----------
-  pintarBarra(); marcar(); setTimeout(principales.saludar, 500);
+  pintarBarra(); marcar(); setTimeout(cuerdas.saludar, 500);
   if (productos[location.hash.slice(1)] || location.hash === '#mi-pedido') mostrar();
 })();

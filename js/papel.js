@@ -37,7 +37,7 @@
     '<section class="hoja tapa"><div class="lienzo">' +
       '<h1>Music Star<br>Coffee</h1>' +
       '<figure class="tema">' + window.TEMA + '</figure>' +
-      '<div class="escanea">' + (direccion && window.qrcode ? qr(direccion) + '<p>Este blues suena en tu celular.<br>Cada bebida toca una parte.</p>' : '<p class="falta">Aquí va el QR cuando la página esté publicada</p>') + '</div>' +
+      '<div class="escanea">' + (direccion && window.qrcode ? qr(direccion) + '<p>Este blues suena en tu celular.<br>Escanea, escúchalo y pide.</p>' : '<p class="falta">Aquí va el QR cuando la página esté publicada</p>') + '</div>' +
       '<p class="lugar">' + M.direccion + (M.horario ? '<br>' + M.horario : '') + '</p>' +
     '</div></section>' +
 

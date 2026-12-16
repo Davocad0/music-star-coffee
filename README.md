@@ -4,7 +4,7 @@ La carta de una cafetería con temática musical en Santa Cruz de la Sierra, Bol
 
 ![Tres pantallas de la carta en el celular](muestra/celular.jpg)
 
-Cada foto es una sola idea que une la bebida con un instrumento: la espuma del capuchino es un disco, la trompeta sirve el jugo de naranja, la Bossa sale de la boca de la guitarra. Y cada ingrediente toca su parte de un mismo blues. Puedes apagar uno y oír cómo cambia, o escuchar tu pedido completo como una banda.
+Cada foto es una sola idea que une la bebida con un instrumento: la espuma del capuchino es un disco, la trompeta sirve el jugo de naranja, la Bossa sale de la boca de la guitarra. En los combos las dos cosas tocan juntas: el frappé es el micrófono y el brownie, su amplificador.
 
 ![Las dos caras de la carta impresa](muestra/papel.jpg)
 
@@ -23,15 +23,18 @@ La carta anterior era larga, oscura y difícil de leer. Las personas la miran de
 
 ## La música
 
-- Un blues de 12 compases en fa, a 96 pulsos por minuto: 30 segundos exactos que se repiten.
-- Hay 23 pistas, todas sobre la misma armonía. Por eso cualquier combinación de bebidas suena a una banda.
-- El espresso siempre es el contrabajo. Si un pedido trae varios solistas, se turnan cada cuatro compases, como en una jam.
+Una sola, en la portada: al tocar "Poner música", el brazo baja y la espuma del capuchino gira como un disco. Sigue sonando mientras se mira la carta, y se pausa desde el índice.
+
+- Es un blues propio de 12 compases en fa, a 96 pulsos por minuto: 30 segundos exactos que se repiten sin corte.
+- Lo toca un cuarteto: contrabajo, piano, platillo y saxo. Lo que se oye es lo que mueve las cuerdas.
 - La composición está escrita en `herramientas/banda.py`, que la toca con grabaciones de instrumentos reales: elige la toma más cercana a cada nota, corrige la afinación y agrega swing, ligaduras y vibrato.
-- Los músicos se bajan recién cuando hacen falta: una bebida pesa entre 200 y 900 KB de audio.
+- Los músicos se bajan recién al tocar el botón: son unos 860 KB.
+
+La primera versión tenía una canción por bebida, armada con sus ingredientes. Se quitó porque, al compartir la misma armonía, todas se parecían.
 
 ## Pedir desde la mesa
 
-Cada producto tiene un "+" a la vista: un toque lo suma, sin abrir nada ni mover la página. Después aparece el "−" para quitar. Tocar la foto es aparte, para oír la bebida y ver qué lleva.
+Cada producto tiene un "+" a la vista: un toque lo suma, sin abrir nada ni mover la página. Después aparece el "−" para quitar. Tocar la foto es aparte, para verla de cerca y saber qué lleva.
 
 Cada mesa tiene su propio QR, que abre `index.html?mesa=4`: la página sabe de qué mesa viene el pedido. El QR de la carta impresa es general, así que quien entra por ahí escribe su número de mesa, o lo deja vacío si es para llevar. Las tarjetas salen de `imprimir.html?mesas=6`, cuatro por hoja.
 
@@ -51,13 +54,13 @@ HTML, CSS y JavaScript, sin framework ni paso de compilación.
 
 | Archivo | Qué hace |
 |---|---|
-| `js/datos.js` | Productos, precios y qué instrumento toca cada ingrediente. Lo leen las dos cartas. |
-| `js/musica.js` | Junta las pistas con Web Audio: sincronía, turnos de los solistas y mezcla. |
+| `js/datos.js` | Productos, precios y combos. Lo leen las dos cartas. |
+| `js/musica.js` | La música de la portada, con Web Audio: cuatro pistas sincronizadas, sala y mezcla. |
 | `js/cuerdas.js` | Las cuerdas, en canvas. |
 | `js/app.js` | Secciones, ficha de cada producto y pedido. |
 | `js/papel.js`, `css/papel.css` | La hoja carta, en milímetros, con su QR. |
 | `js/tema.js` | Los cuatro compases de la tapa, hechos con `herramientas/grabar_partitura.cjs`. |
-| `herramientas/banda.py` | La partitura completa y los intérpretes. |
+| `herramientas/banda.py` | La partitura y los cuatro músicos. |
 | `herramientas/preparar_fotos.py` | Encuadra las fotos, iguala su color y recorta la portada. |
 
 - Cada producto tiene su propia dirección (por ejemplo `#mocaccino`), y el botón Atrás del celular lo cierra.
@@ -85,10 +88,10 @@ Edita `precio` en `js/datos.js`. Cambia en el celular y en el papel; los PDF se 
 
 Grabaciones de instrumentos, todas libres (CC0 o dominio público):
 
-- [VCSL](https://github.com/sgossner/VCSL) y [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), de Versilian Studios.
-- [Contrabajo](https://github.com/sfzinstruments/dsmolken.double-bass), de D. Smolken.
-- [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar), [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) y [chelo Bigcat](https://github.com/sfzinstruments/karoryfer-bigcat.cello), de Karoryfer Samples.
-- [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano), de AKAI.
+- Saxo: [VCSL](https://github.com/sgossner/VCSL), de Versilian Studios.
+- Contrabajo: [Double Bass](https://github.com/sfzinstruments/dsmolken.double-bass), de D. Smolken.
+- Platillo y cuerdas: [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) y [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar), de Karoryfer Samples.
+- Piano: [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano), de AKAI.
 
 La partitura de la tapa se grabó con [Verovio](https://www.verovio.org) y su letra musical Leland.
 

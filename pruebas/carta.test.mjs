@@ -28,14 +28,9 @@ test('los datos del local no están en los archivos que van a GitHub', () => {
   for (const f of ['js/negocio.js', 'fotos/pago-qr.png']) assert.ok(fuera.includes(f), f);
 });
 
-test('cada ingrediente toca instrumentos que existen y que la banda conoce', () => {
-  for (const x of [...MENU.portada, ...productos.flatMap((p) => p.pistas)]) {
-    assert.ok(x.audio.length, x.de);
-    for (const n of x.audio) {
-      assert.ok(Musica.BANDA[n], n);
-      assert.ok(existsSync(ruta(`audio/${n}.mp3`)), n);
-    }
-  }
+test('la música de la portada tiene a sus cuatro músicos, y no sobra ninguna grabación', () => {
+  const hay = readdirSync(ruta('audio')).filter((f) => !f.startsWith('cuerda-')).sort();
+  assert.deepEqual(hay, Object.keys(Musica.BANDA).map((n) => n + '.mp3').sort());
 });
 
 test('las grabaciones duran lo mismo: si no, se desfasan', () => {
@@ -48,21 +43,10 @@ test('las grabaciones duran lo mismo: si no, se desfasan', () => {
   assert.equal(new Set(cuadros).size, 1, cuadros.join(' '));
 });
 
-test('el espresso siempre es el contrabajo', () => {
-  for (const p of productos) for (const x of p.pistas.filter((x) => /espresso/i.test(x.de))) assert.match(x.audio[0], /^contrabajo/, p.id);
-});
-
-test('en un pedido con varios solistas, se cuentan para que se turnen', () => {
-  const pistas = (...ids) => ids.flatMap((id) => productos.find((p) => p.id === id).pistas);
-  assert.equal(Musica.solistas(pistas('americano')), 0);
-  assert.equal(Musica.solistas(pistas('capuchino')), 1);
-  assert.equal(Musica.solistas(pistas('capuchino', 'affogato', 'affogato')), 2);
-});
-
-test('cada producto con foto tiene sus dos tamaños, y los combos apuntan a productos que existen', () => {
-  for (const p of conFoto) for (const lado of [640, 1024]) assert.ok(existsSync(ruta(`fotos/${p.id}-${lado}.webp`)), `${p.id}-${lado}`);
+test('cada producto con foto y cada combo tienen sus dos tamaños, y los combos apuntan a productos que existen', () => {
+  for (const p of [...conFoto, ...MENU.combos]) for (const lado of [640, 1024]) assert.ok(existsSync(ruta(`fotos/${p.id}-${lado}.webp`)), `${p.id}-${lado}`);
   for (const c of MENU.combos) {
+    assert.ok(c.idea, c.id);
     for (const id of c.productos) assert.ok(productos.some((p) => p.id === id), id);
-    assert.ok(conFoto.some((p) => p.id === c.productos[0]), `${c.id}: el primero pone la foto`);
   }
 });

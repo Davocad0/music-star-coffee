@@ -17,7 +17,7 @@ ORIGEN, DESTINO = BASE / "originales" / "v2", BASE / "fotos"
 ENCUADRES = {"espresso": (30, 90, 870), "americano": (130, 50, 790), "frappe-de-cafe": (110, 0, 860),
              "frappe-de-frutos-rojos": (104, 60, 920), "limonada": (110, 130, 880)}
 HIELO = (201, 217, 223)
-FRIAS = ("frappe-de-cafe", "frappe-oreo", "frappe-de-frutos-rojos", "latte-frio", "jugo-de-naranja", "limonada")
+FRIAS = ("frappe-de-cafe", "frappe-oreo", "frappe-de-frutos-rojos", "latte-frio", "jugo-de-naranja", "limonada", "combo-salida")
 ESPUMA = (508.8, 473.8, 312)      # centro y radio de la espuma en la foto de la portada
 
 
@@ -66,8 +66,8 @@ def main():
         if nombre in ENCUADRES:
             x, y, lado = ENCUADRES[nombre]
             im = im.crop((x, y, x + lado, y + lado))
-        for lado in (640, 1024):
-            im.resize((lado, lado), Image.LANCZOS).save(DESTINO / f"{nombre}-{lado}.webp", quality=82, method=6)
+        for lado in (640, 1024):      # los combos son 4:3; el resto, cuadradas
+            im.resize((lado, round(lado * im.height / im.width)), Image.LANCZOS).save(DESTINO / f"{nombre}-{lado}.webp", quality=82, method=6)
     total = sum(f.stat().st_size for f in DESTINO.glob("*.webp"))
     print(len(list(DESTINO.glob("*.webp"))), "archivos,", round(total / 1024), "KB en total")
 

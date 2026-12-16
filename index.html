@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Music Star Coffee, la carta</title>
-  <meta name="description" content="Frappés, café, jugos, postres y horno en Santa Cruz de la Sierra. Cada bebida tiene su instrumento y su canción.">
+  <meta name="description" content="Frappés, café, jugos, postres y horno en Santa Cruz de la Sierra. Pide desde tu mesa en dos toques.">
   <meta name="theme-color" content="#38000c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23120004'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23f4f2ef'/%3E%3Ccircle cx='16' cy='16' r='4.500' fill='%23a5622f'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,14 +25,14 @@
     </div>
     <p class="mesa" id="mesa" hidden></p>
     <h1><span>Music Star</span> <span>Coffee</span></h1>
-    <p class="bajada">Cada bebida tiene su instrumento, y todas tocan el mismo blues. Toca el + para pedir, o la foto para oír a qué suena.</p>
+    <p class="bajada">Cada bebida tiene su instrumento. Toca el + para pedir.</p>
     <button class="poner" id="poner" type="button">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path class="ico-tocar" d="M8 3v34l29-17z"/><path class="ico-pausa" d="M7 4h9v32H7zM24 4h9v32h-9z"/></svg>
       <span>Poner música</span>
     </button>
   </header>
 
-  <nav class="indice" aria-label="Secciones de la carta"></nav>
+  <nav class="indice" aria-label="Secciones de la carta"><button class="pausa" id="pausa" type="button" aria-label="Pausar la música" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 4h9v32H7zM24 4h9v32h-9z"/></svg></button></nav>
   <section class="repetir" id="repetir" aria-label="Tu último pedido" hidden></section>
   <main id="menu"></main>
   <footer class="pie"></footer>
